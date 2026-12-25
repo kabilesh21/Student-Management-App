@@ -56,35 +56,37 @@ export default function ReportsSection({
     return { student, present, late, absent, pct };
   });
 
-  const masterStudentRows = scopedStudents.map((s) => {
-    const prof = getProfileForStudent(studentProfiles, s);
-    const marks = marksByStudent[s.studentId] || {
-      subject: `${s.department} Core`,
-      internal: Math.min(40, Math.round((parseFloat(s.gpa) || 8.5) * 3.8)),
-      semester: Math.min(60, Math.round((parseFloat(s.gpa) || 8.5) * 5.7)),
-    };
-    const totalMarks = Number(marks.internal) + Number(marks.semester);
-    return {
-      student: s,
-      bloodGroup: prof?.personal?.bloodGroup || '-',
-      dob: prof?.personal?.dob || '-',
-      community: prof?.personal?.community || '-',
-      address: prof?.contact?.permanentAddress || s.address || '-',
-      district: prof?.contact?.district || '-',
-      parentName: prof?.parent?.fatherName || '-',
-      parentPhone: prof?.parent?.parentPhone || '-',
-      livingMode: prof?.living?.livingMode || '-',
-      transportMode: prof?.living?.transportMode || '-',
-      internal: marks.internal,
-      semester: marks.semester,
-      totalMarks,
-      cgpa: Number(s.gpa).toFixed(2),
-    };
-  });
+  const masterStudentRows = [...scopedStudents]
+    .sort((a, b) => a.studentId.localeCompare(b.studentId))
+    .map((s) => {
+      const prof = getProfileForStudent(studentProfiles, s);
+      const marks = marksByStudent[s.studentId] || {
+        subject: `${s.department} Core`,
+        internal: Math.min(40, Math.round((parseFloat(s.gpa) || 8.5) * 3.8)),
+        semester: Math.min(60, Math.round((parseFloat(s.gpa) || 8.5) * 5.7)),
+      };
+      const totalMarks = Number(marks.internal) + Number(marks.semester);
+      return {
+        student: s,
+        bloodGroup: prof?.personal?.bloodGroup || '-',
+        dob: prof?.personal?.dob || '-',
+        community: prof?.personal?.community || '-',
+        address: prof?.contact?.permanentAddress || s.address || '-',
+        district: prof?.contact?.district || '-',
+        parentName: prof?.parent?.fatherName || '-',
+        parentPhone: prof?.parent?.parentPhone || '-',
+        livingMode: prof?.living?.livingMode || '-',
+        transportMode: prof?.living?.transportMode || '-',
+        internal: marks.internal,
+        semester: marks.semester,
+        totalMarks,
+        cgpa: Number(s.gpa).toFixed(2),
+      };
+    });
 
   const handleExportOverallMasterCsv = () => {
     const headers = [
-      'ID',
+      'S.No',
       'Roll Number',
       'Student Name',
       'Department',
@@ -106,8 +108,8 @@ export default function ReportsSection({
       'CGPA (Out of 10)',
       'Status',
     ];
-    const rows = masterStudentRows.map((r) => [
-      r.student.id,
+    const rows = masterStudentRows.map((r, idx) => [
+      idx + 1,
       r.student.studentId,
       r.student.fullName,
       r.student.department,

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Download,
+  Eye,
   GraduationCap,
   IndianRupee,
   Plus,
@@ -463,23 +464,24 @@ export default function PaymentsSection({
                       </span>
                     </td>
                     <td>
-                      <div className="card-actions" style={{ gap: 6 }}>
+                      <div className="card-actions" style={{ gap: 6, flexWrap: 'nowrap' }}>
                         <button
                           type="button"
-                          className="btn-card-pill"
+                          className="icon-circle-btn"
                           onClick={() => setSelectedReceipt(p)}
+                          title="View Receipt"
+                          aria-label={`View receipt #${p.receiptNo}`}
                         >
-                          <Receipt size={12} />
-                          <span>View</span>
+                          <Eye size={14} />
                         </button>
                         <button
                           type="button"
-                          className="btn-card-pill"
+                          className="icon-circle-btn"
                           onClick={() => downloadSingleReceiptPdf(p)}
-                          title="Download A4 Receipt PDF"
+                          title="Download Receipt PDF"
+                          aria-label={`Download receipt #${p.receiptNo}`}
                         >
-                          <Download size={12} />
-                          <span>Download</span>
+                          <Download size={14} />
                         </button>
                       </div>
                     </td>
@@ -495,6 +497,7 @@ export default function PaymentsSection({
       {selectedReceipt && (
         <div
           className="modal-backdrop"
+          style={{ zIndex: 9999 }}
           role="dialog"
           aria-modal="true"
           aria-label="Print Payment Receipt"

@@ -269,6 +269,9 @@ export default function App() {
   const handleLoginSuccess = (session) => {
     setCurrentUser(session);
     saveStoredCollection(AUTH_STORAGE_KEY, session);
+    setSelectedDepartment('All');
+    setSelectedStatus('All');
+    setSearchQuery('');
     setActiveTab('overview');
     setToastMessage(`Welcome, ${session.name}!`);
   };

@@ -4453,3 +4453,21 @@ select {
   text-align: left;
   line-height: 1.35;
 }
+
+/* Keep dropdown arrows slightly leftward from right border (Image 2 fix) */
+select,
+.filter-select {
+  padding-right: 34px !important;
+  background-position: right 14px center !important;
+}
+
+/* Keep Approve / View / Status pills neatly inside cards (Image 3 fix) */
+.leader-row {
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+
+.leader-row .card-actions {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
