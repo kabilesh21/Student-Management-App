@@ -1,10 +1,22 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Clock, Download, MapPin, Plus, Printer, Trash2, Users } from 'lucide-react';
+import { Download, Plus, Printer, Trash2 } from 'lucide-react';
 import { DEPARTMENTS } from '../data/initialStudents';
 import { printA4Document } from '../utils/a4PrintUtils';
 import { downloadCsvFile } from '../utils/exportUtils';
+import { buildFacultyLegend, getFacultyShortcut } from '../utils/validation';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const PERIOD_COLUMNS = [
+  'Period 1',
+  'Period 2',
+  'Morning Break',
+  'Period 3',
+  'Period 4',
+  'Lunch Break',
+  'Period 5',
+  'Period 6',
+  'Period 7',
+];
 
 /**
  * Class Timetable & Faculty Timetable module.
@@ -162,26 +174,39 @@ export default function TimetableSection({
               type="button"
               className="btn-mint-primary btn-sm"
               disabled={visibleSlots.length === 0}
-              onClick={() =>
+              onClick={() => {
+                const dayPages = DAYS.map((dayName) => {
+                  const daySlots = visibleSlots.filter((s) => s.day === dayName);
+                  if (daySlots.length === 0) return null;
+                  const legend = buildFacultyLegend(daySlots)
+                    .map((f) => `${f.shortcut} = ${f.fullName} (${f.subjects.join(', ')})`)
+                    .join(' | ');
+                  return {
+                    docTitle: `${dayName} — Academic Class Timetable`,
+                    docSubtitle:
+                      !isAdmin && studentDepartment
+                        ? `${studentDepartment} • 7-Period Schedule`
+                        : `Department Schedule (${daySlots.length} Periods)`,
+                    badgeText: dayName,
+                    tableHeaders: ['Period', 'Time Slot', 'Subject', 'Faculty', 'Room'],
+                    tableRows: daySlots.map((s) => [
+                      s.period || 'Period',
+                      s.slot,
+                      s.subject,
+                      getFacultyShortcut(s.faculty),
+                      s.room,
+                    ]),
+                    summaryText: legend
+                      ? `Faculty Legend: ${legend}`
+                      : 'Dynamic University Academic Timetable',
+                  };
+                }).filter(Boolean);
+
                 printA4Document({
                   docTitle: 'Academic Class Timetable',
-                  docSubtitle:
-                    !isAdmin && studentDepartment
-                      ? `${studentDepartment} — Weekly 7-Period Schedule`
-                      : `Weekly Timetable (${visibleSlots.length} Periods)`,
-                  badgeText: !isAdmin && studentDepartment ? studentDepartment : 'All Schedules',
-                  tableHeaders: ['Day', 'Period', 'Time Slot', 'Subject', 'Faculty', 'Room'],
-                  tableRows: visibleSlots.map((s) => [
-                    s.day,
-                    s.period || 'Period',
-                    s.slot,
-                    s.subject,
-                    s.faculty,
-                    s.room,
-                  ]),
-                  summaryText: 'Dynamic University Academic Timetable (Includes Morning Break & Lunch Break).',
-                })
-              }
+                  pages: dayPages,
+                });
+              }}
             >
               <Printer size={13} />
               <span>Download PDF</span>
@@ -297,49 +322,117 @@ export default function TimetableSection({
           </div>
         )}
 
-        <div className="students-card-grid">
-          {visibleSlots.map((item) => (
-            <article key={item.id} className="glass-card student-card">
-              <div className="student-card-header">
-                <div className="student-name-group">
-                  <span className="status-badge badge-active">
-                    <Calendar size={11} style={{ marginRight: 4 }} />
-                    {item.day}
-                  </span>
-                  <h3 className="student-name">{item.subject}</h3>
-                </div>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    className="btn-card-pill btn-card-delete"
-                    onClick={() => onDeleteSlot(item.id)}
-                    aria-label={`Remove ${item.subject}`}
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                )}
+        <div className="glass-card overview-panel" style={{ minWidth: 0 }}>
+          <div className="card-section-header">
+            <div>
+              <h2 className="card-title">Weekly Timetable (Periods, Break &amp; Lunch)</h2>
+              <p className="card-subtitle">
+                Row &amp; column schedule with faculty shortcuts — full faculty details listed below
+              </p>
+            </div>
+          </div>
+
+          {visibleSlots.length === 0 ? (
+            <p className="empty-inline-text">No timetable slots found for the selected filter.</p>
+          ) : (
+            <>
+              <div className="erp-table-wrap">
+                <table className="erp-table">
+                  <thead>
+                    <tr>
+                      <th>Day</th>
+                      {PERIOD_COLUMNS.map((col) => (
+                        <th key={col}>{col}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {DAYS.map((dayName) => {
+                      const daySlots = visibleSlots.filter((s) => s.day === dayName);
+                      if (daySlots.length === 0) return null;
+                      return (
+                        <tr key={dayName}>
+                          <td>
+                            <strong>{dayName}</strong>
+                          </td>
+                          {PERIOD_COLUMNS.map((colName) => {
+                            const match = daySlots.find((s) => s.period === colName);
+                            if (!match) {
+                              return <td key={colName}>-</td>;
+                            }
+                            if (match.isBreak) {
+                              return (
+                                <td
+                                  key={colName}
+                                  style={{ background: '#f1f5f9', fontSize: '0.76rem', color: '#475569' }}
+                                >
+                                  <strong>{match.subject}</strong>
+                                  <div style={{ fontSize: '0.7rem' }}>{match.slot}</div>
+                                </td>
+                              );
+                            }
+                            return (
+                              <td key={colName} style={{ fontSize: '0.78rem', minWidth: 115 }}>
+                                <div style={{ fontWeight: 700, color: '#0B2142' }}>
+                                  {match.subject}
+                                </div>
+                                <div style={{ color: '#334155', marginTop: 2 }}>
+                                  <strong>{getFacultyShortcut(match.faculty)}</strong> &bull; {match.room}
+                                </div>
+                                {isAdmin && (
+                                  <button
+                                    type="button"
+                                    className="btn-card-pill btn-card-delete"
+                                    style={{ marginTop: 4, padding: '2px 6px' }}
+                                    onClick={() => onDeleteSlot(match.id)}
+                                    aria-label={`Remove ${match.subject}`}
+                                  >
+                                    <Trash2 size={11} />
+                                  </button>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
 
-              <div className="student-meta-stack">
-                <div className="student-meta-line student-id-line">
-                  <Clock size={14} className="meta-icon" />
-                  <span>{item.slot}</span>
-                </div>
-                <div className="student-meta-line">
-                  <Users size={14} className="meta-icon" />
-                  <span>
-                    {item.className} &bull; {item.faculty}
-                  </span>
-                </div>
-                <div className="student-meta-line">
-                  <MapPin size={14} className="meta-icon" />
-                  <span>
-                    {item.room} &bull; {item.department}
-                  </span>
+              {/* Faculty Shortcut Extension & Subjects Taught */}
+              <div
+                style={{
+                  marginTop: 16,
+                  padding: '14px 16px',
+                  borderRadius: 12,
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                }}
+              >
+                <h3 className="card-title" style={{ fontSize: '0.95rem', marginBottom: 8 }}>
+                  Faculty Shortcuts &amp; Subjects Taught
+                </h3>
+                <div className="leader-list">
+                  {buildFacultyLegend(visibleSlots).map((f) => (
+                    <div key={f.fullName} className="leader-row">
+                      <div>
+                        <div className="leader-name">
+                          <span className="status-badge badge-active" style={{ marginRight: 8 }}>
+                            {f.shortcut}
+                          </span>
+                          {f.fullName}
+                        </div>
+                        <div className="leader-dept">
+                          Teaches: {f.subjects.join(', ')}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </article>
-          ))}
+            </>
+          )}
         </div>
       </div>
     </section>

@@ -11,6 +11,7 @@ export function printA4Document({
   tableRows = [],
   summaryText = '',
   includeGradesAndDisclaimer = false,
+  pages = null,
 }) {
   const escapeHtml = (val) =>
     String(val ?? '')
@@ -18,41 +19,99 @@ export function printA4Document({
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-  const fieldsHtml =
-    fields.length > 0
-      ? `<div class="kv-grid">
-          ${fields
-            .map(
-              ([label, value]) => `
-            <div class="kv-item">
-              <span class="kv-label">${escapeHtml(label)}</span>
-              <strong class="kv-value">${escapeHtml(value)}</strong>
-            </div>`,
-            )
-            .join('')}
-        </div>`
-      : '';
-
-  const tableHtml =
-    tableHeaders.length > 0 && tableRows.length > 0
-      ? `<table>
-          <thead>
-            <tr>
-              ${tableHeaders.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}
-            </tr>
-          </thead>
-          <tbody>
-            ${tableRows
+  const buildSheetHtml = (page, isPageBreak = false) => {
+    const pFieldsHtml =
+      page.fields && page.fields.length > 0
+        ? `<div class="kv-grid">
+            ${page.fields
               .map(
-                (row) => `
-              <tr>
-                ${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}
-              </tr>`,
+                ([label, value]) => `
+              <div class="kv-item">
+                <span class="kv-label">${escapeHtml(label)}</span>
+                <strong class="kv-value">${escapeHtml(value)}</strong>
+              </div>`,
               )
               .join('')}
-          </tbody>
-        </table>`
-      : '';
+          </div>`
+        : '';
+
+    const pTableHtml =
+      page.tableHeaders && page.tableHeaders.length > 0 && page.tableRows && page.tableRows.length > 0
+        ? `<table>
+            <thead>
+              <tr>
+                ${page.tableHeaders.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${page.tableRows
+                .map(
+                  (row) => `
+                <tr>
+                  ${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}
+                </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table>`
+        : '';
+
+    return `<div class="a4-sheet${isPageBreak ? ' page-break' : ''}">
+      <div>
+        <header class="univ-header">
+          <div class="univ-brand">
+            <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 4 L56 12 V30 C56 45 45 55 32 60 C19 55 8 45 8 30 V12 L32 4 Z" fill="#0B2142" stroke="#0B2142" stroke-width="2.5"/>
+              <path d="M32 8 L52 14.5 V29.5 C52 42 42.5 50.5 32 55 C21.5 50.5 12 42 12 29.5 V14.5 L32 8 Z" fill="none" stroke="#93c5fd" stroke-width="1.2"/>
+              <path d="M20 24 H31 V42 C27 40 23 40 20 41.5 Z" fill="#ffffff"/>
+              <path d="M44 24 H33 V42 C37 40 41 40 44 41.5 Z" fill="#e6edf7"/>
+              <path d="M25 19 H39 L32 14 Z" fill="#f59e0b"/>
+              <circle cx="32" cy="46" r="2.2" fill="#f59e0b"/>
+            </svg>
+            <div>
+              <h1 class="univ-title">Dynamic University</h1>
+              <p class="univ-addr">
+                Guindy Institutional Area, Chennai, Tamil Nadu 600032<br/>
+                Phone: +91 44 2235 8400 &bull; Email: info@dynamicuniversity.edu.in
+              </p>
+            </div>
+          </div>
+          ${page.badgeText ? `<span class="doc-badge">${escapeHtml(page.badgeText)}</span>` : ''}
+        </header>
+
+        <div class="doc-heading">
+          <h2>${escapeHtml(page.docTitle)}</h2>
+          ${page.docSubtitle ? `<p>${escapeHtml(page.docSubtitle)}</p>` : ''}
+        </div>
+
+        ${pFieldsHtml}
+        ${pTableHtml}
+        ${page.summaryText ? `<div class="summary-box">${escapeHtml(page.summaryText)}</div>` : ''}
+      </div>
+
+      <footer class="a4-footer">
+        <div class="seal-box">
+          <strong>Official Digital Record</strong><br/>
+          Generated on ${new Date().toLocaleDateString('en-IN')}<br/>
+          Dynamic University, Tamil Nadu
+        </div>
+        <div class="sign-box">
+          <svg width="140" height="44" viewBox="0 0 160 50" aria-label="Principal Signature of Albert">
+            <path d="M18 38 C28 12, 38 12, 42 36 M24 28 L44 26 M48 35 C54 14, 58 14, 56 35 C62 24, 68 24, 70 34 C74 22, 82 22, 84 34 C90 25, 96 25, 102 33 C110 20, 118 28, 138 26" fill="none" stroke="#0B2142" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="sign-label">Albert</div>
+          <div class="sign-sub">Principal, Dynamic University</div>
+        </div>
+      </footer>
+    </div>`;
+  };
+
+  const pagesToRender =
+    Array.isArray(pages) && pages.length > 0
+      ? pages
+      : [{ docTitle, docSubtitle, badgeText, fields, tableHeaders, tableRows, summaryText }];
+
+  const sheetsHtml = pagesToRender.map((p, idx) => buildSheetHtml(p, idx > 0)).join('');
 
   const html = `<!doctype html>
 <html lang="en">
@@ -73,7 +132,7 @@ export function printA4Document({
       width: 100%;
       max-width: 182mm;
       margin: 0 auto;
-      border: 2px solid #0f766e;
+      border: 2px solid #0B2142;
       border-radius: 10px;
       padding: 20px 24px;
       min-height: 262mm;
@@ -86,7 +145,7 @@ export function printA4Document({
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      border-bottom: 2px solid #0f766e;
+      border-bottom: 2px solid #0B2142;
       padding-bottom: 14px;
       margin-bottom: 18px;
       gap: 14px;
@@ -100,7 +159,7 @@ export function printA4Document({
       margin: 0;
       font-size: 22px;
       font-weight: 800;
-      color: #0f766e;
+      color: #0B2142;
       letter-spacing: 0.03em;
       text-transform: uppercase;
     }
@@ -115,9 +174,9 @@ export function printA4Document({
       margin-left: auto;
       padding: 5px 12px;
       border-radius: 999px;
-      background: #ecfdf5;
-      border: 1px solid #10b981;
-      color: #065f46;
+      background: #e6edf7;
+      border: 1px solid #0B2142;
+      color: #0B2142;
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
@@ -176,7 +235,7 @@ export function printA4Document({
       text-align: left;
     }
     th {
-      background: #0f766e;
+      background: #0B2142;
       color: #ffffff;
       font-weight: 700;
     }
@@ -185,12 +244,12 @@ export function printA4Document({
     }
     .summary-box {
       padding: 10px 14px;
-      background: #ecfdf5;
-      border: 1px solid #6ee7b7;
+      background: #e6edf7;
+      border: 1px solid #93c5fd;
       border-radius: 8px;
       font-size: 12.5px;
       font-weight: 600;
-      color: #065f46;
+      color: #0B2142;
       margin-bottom: 16px;
     }
     .a4-footer {
@@ -239,54 +298,7 @@ export function printA4Document({
   </style>
 </head>
 <body>
-  <div class="a4-sheet">
-    <div>
-      <header class="univ-header">
-        <div class="univ-brand">
-          <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M32 4 L56 12 V30 C56 45 45 55 32 60 C19 55 8 45 8 30 V12 L32 4 Z" fill="#13294b" stroke="#0f766e" stroke-width="2.5"/>
-            <path d="M32 8 L52 14.5 V29.5 C52 42 42.5 50.5 32 55 C21.5 50.5 12 42 12 29.5 V14.5 L32 8 Z" fill="none" stroke="#5eead4" stroke-width="1.2"/>
-            <path d="M20 24 H31 V42 C27 40 23 40 20 41.5 Z" fill="#ffffff"/>
-            <path d="M44 24 H33 V42 C37 40 41 40 44 41.5 Z" fill="#ccfbf1"/>
-            <path d="M25 19 H39 L32 14 Z" fill="#f59e0b"/>
-            <circle cx="32" cy="46" r="2.2" fill="#f59e0b"/>
-          </svg>
-          <div>
-            <h1 class="univ-title">Dynamic University</h1>
-            <p class="univ-addr">
-              Guindy Institutional Area, Chennai, Tamil Nadu 600032<br/>
-              Phone: +91 44 2235 8400 &bull; Email: info@dynamicuniversity.edu.in
-            </p>
-          </div>
-        </div>
-        ${badgeText ? `<span class="doc-badge">${escapeHtml(badgeText)}</span>` : ''}
-      </header>
-
-      <div class="doc-heading">
-        <h2>${escapeHtml(docTitle)}</h2>
-        ${docSubtitle ? `<p>${escapeHtml(docSubtitle)}</p>` : ''}
-      </div>
-
-      ${fieldsHtml}
-      ${tableHtml}
-      ${summaryText ? `<div class="summary-box">${escapeHtml(summaryText)}</div>` : ''}
-    </div>
-
-    <footer class="a4-footer">
-      <div class="seal-box">
-        <strong>Official Digital Record</strong><br/>
-        Generated on ${new Date().toLocaleDateString('en-IN')}<br/>
-        Dynamic University, Tamil Nadu
-      </div>
-      <div class="sign-box">
-        <svg width="140" height="44" viewBox="0 0 160 50" aria-label="Principal Signature of Albert">
-          <path d="M18 38 C28 12, 38 12, 42 36 M24 28 L44 26 M48 35 C54 14, 58 14, 56 35 C62 24, 68 24, 70 34 C74 22, 82 22, 84 34 C90 25, 96 25, 102 33 C110 20, 118 28, 138 26" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <div class="sign-label">Albert</div>
-        <div class="sign-sub">Principal, Dynamic University</div>
-      </div>
-    </footer>
-  </div>
+  ${sheetsHtml}
   ${
     includeGradesAndDisclaimer
       ? `<div class="a4-sheet page-break">

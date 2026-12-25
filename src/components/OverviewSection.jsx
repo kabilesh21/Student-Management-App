@@ -45,7 +45,11 @@ import {
   calculateProfileCompletion,
 } from '../data/studentProfilesData';
 import { downloadCsvFile } from '../utils/exportUtils';
-import { getInitials } from '../utils/validation';
+import {
+  buildFacultyLegend,
+  getFacultyShortcut,
+  getInitials,
+} from '../utils/validation';
 
 function StudentDashboard({
   student,
@@ -715,12 +719,23 @@ function StudentDashboard({
                       <td>
                         <strong>{slot.subject}</strong>
                       </td>
-                      <td>{slot.faculty}</td>
+                      <td>
+                        <strong>{getFacultyShortcut(slot.faculty)}</strong>
+                      </td>
                       <td>{slot.room}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {todaysClasses.length > 0 && (
+            <div style={{ marginTop: 12, fontSize: '0.8rem', color: '#475569', lineHeight: 1.6 }}>
+              <strong style={{ color: '#0B2142' }}>Faculty Legend: </strong>
+              {buildFacultyLegend(todaysClasses)
+                .map((f) => `${f.shortcut} = ${f.fullName} (${f.subjects.join(', ')})`)
+                .join('  •  ')}
             </div>
           )}
         </div>

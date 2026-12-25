@@ -4415,3 +4415,12 @@ select {
 .orio-close-btn {
   border-radius: 0 !important;
 }
+
+/* Dark Blue (#0B2142) override for Faculty subject pills & tags (Image 3) */
+.mint-tag,
+.subject-pill,
+.tag-pill {
+  background: #e6edf7 !important;
+  color: #0B2142 !important;
+  border-color: #93c5fd !important;
+}

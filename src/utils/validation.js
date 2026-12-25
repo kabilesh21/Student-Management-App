@@ -111,3 +111,41 @@ export function getInitials(name = '') {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
+
+/**
+ * Converts a faculty full name like "Dr. Priya Nair" or "P. Ashok" into a short code like "P.N" or "P.A".
+ */
+export function getFacultyShortcut(name = '') {
+  const clean = String(name)
+    .replace(/^(Dr\.|Prof\.|Mr\.|Ms\.|Mrs\.)\s*/i, '')
+    .trim();
+  if (!clean || clean.toLowerCase() === 'break') return clean || '-';
+  const parts = clean.split(/[\s.]+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0].toUpperCase()}.${parts[1][0].toUpperCase()}`;
+}
+
+/**
+ * Builds a unique legend of faculty shortcuts, full names, and subjects taught from timetable slots.
+ */
+export function buildFacultyLegend(slots = []) {
+  const map = new Map();
+  for (const s of slots) {
+    if (s.isBreak || !s.faculty || s.faculty === 'Break') continue;
+    if (!map.has(s.faculty)) {
+      map.set(s.faculty, {
+        shortcut: getFacultyShortcut(s.faculty),
+        fullName: s.faculty,
+        subjects: new Set(),
+      });
+    }
+    if (s.subject) {
+      map.get(s.faculty).subjects.add(s.subject.replace(/\s*\(Tutorial \/ Lab\)$/i, ''));
+    }
+  }
+  return Array.from(map.values()).map((entry) => ({
+    shortcut: entry.shortcut,
+    fullName: entry.fullName,
+    subjects: Array.from(entry.subjects),
+  }));
+}
