@@ -1,11 +1,23 @@
 import { useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, Download, FileUp, Plus, Printer, Trash2 } from 'lucide-react';
+import {
+  Calendar,
+  Check,
+  CheckCircle2,
+  Download,
+  Eye,
+  FileUp,
+  Plus,
+  Printer,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { DEPARTMENTS } from '../data/initialStudents';
 import { printA4Document } from '../utils/a4PrintUtils';
 import { downloadCsvFile } from '../utils/exportUtils';
 
 /**
- * Assignment Management: upload assignments, track deadlines, and submission status.
+ * Assignment Management: student PDF/PPT/Doc uploads, faculty review/approval,
+ * and Overall Assignment Submission Report (Submitted / Pending Review / Not Submitted) in CSV & PDF.
  */
 export default function AssignmentsSection({
   assignments,
@@ -14,6 +26,7 @@ export default function AssignmentsSection({
   onCreateAssignment,
   onDeleteAssignment,
   onSubmitAssignment,
+  onReviewAssignment,
   isAdmin,
   currentStudentId,
 }) {
@@ -21,9 +34,9 @@ export default function AssignmentsSection({
   const [subject, setSubject] = useState('');
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [deadline, setDeadline] = useState('2026-12-28');
-  const [faculty, setFaculty] = useState(facultyList[0]?.name || 'Dr. Eleanor Vance');
+  const [faculty, setFaculty] = useState(facultyList[0]?.name || 'Dr. Senthil Kumar R');
   const [description, setDescription] = useState('');
-  const [fileDrafts, setFileDrafts] = useState({});
+  const [viewingSubmission, setViewingSubmission] = useState(null);
 
   const studentNameMap = useMemo(() => {
     const map = {};
@@ -33,21 +46,23 @@ export default function AssignmentsSection({
     return map;
   }, [students]);
 
-  const buildSubmissionRows = (targetAssignments) => {
+  const buildOverallSubmissionRows = () => {
     const rows = [];
-    for (const asg of targetAssignments) {
-      const entries = Object.entries(asg.submissions || {}).filter(
-        ([, v]) => v.status === 'Submitted' || v.status === 'Graded',
-      );
-      for (const [stuId, info] of entries) {
+    for (const asg of assignments) {
+      const deptStudents = students.filter((s) => s.department === asg.department);
+      const targetList = deptStudents.length > 0 ? deptStudents : students;
+      for (const stu of targetList) {
+        const sub = asg.submissions?.[stu.studentId];
+        const status = sub ? sub.status : 'Not Submitted';
         rows.push([
           asg.title,
           asg.subject,
-          stuId,
-          studentNameMap[stuId] || 'Registered Student',
-          info.fileName || '-',
-          info.submittedAt || '-',
-          info.status,
+          asg.department,
+          stu.studentId,
+          stu.fullName,
+          sub?.fileName || '-',
+          sub?.submittedAt || '-',
+          status,
         ]);
       }
     }
@@ -64,7 +79,7 @@ export default function AssignmentsSection({
       department,
       deadline,
       faculty,
-      description: description.trim() || 'Complete and upload before the deadline.',
+      description: description.trim() || 'Upload your PDF, PPT, or Document before the deadline.',
       submissions: {},
     });
     setTitle('');
@@ -72,16 +87,96 @@ export default function AssignmentsSection({
     setDescription('');
   };
 
-  const handleStudentSubmit = (assignmentId) => {
-    const fileName =
-      (fileDrafts[assignmentId] || '').trim() ||
-      `${currentStudentId || 'student'}_submission.pdf`;
-    onSubmitAssignment(assignmentId, currentStudentId || 'STU-2026-001', fileName);
-    setFileDrafts((prev) => ({ ...prev, [assignmentId]: '' }));
+  const handleStudentFileUpload = (assignmentId, event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      onSubmitAssignment(assignmentId, currentStudentId || 'STU-2026-001', {
+        fileName: file.name,
+        fileType: file.type || 'application/octet-stream',
+        dataUrl: typeof reader.result === 'string' && file.size <= 1500000 ? reader.result : '',
+      });
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  };
+
+  const handleExportOverallCsv = () => {
+    const rows = buildOverallSubmissionRows();
+    downloadCsvFile(
+      'overall_assignment_submissions.csv',
+      [
+        'Assignment Title',
+        'Subject',
+        'Department',
+        'Roll Number',
+        'Student Name',
+        'Uploaded File',
+        'Submitted Date',
+        'Status',
+      ],
+      rows,
+    );
+  };
+
+  const handleExportOverallPdf = () => {
+    const rows = buildOverallSubmissionRows();
+    const approvedCount = rows.filter((r) => r[7] === 'Approved' || r[7] === 'Submitted').length;
+    const pendingCount = rows.filter((r) => r[7] === 'Pending Review').length;
+    const notSubmittedCount = rows.filter((r) => r[7] === 'Not Submitted').length;
+
+    printA4Document({
+      docTitle: 'Overall Assignment Submission Report',
+      docSubtitle: `Submitted, Pending Review & Not Submitted Status • ${rows.length} Record(s)`,
+      badgeText: `${approvedCount} Approved`,
+      fields: [
+        ['Total Assignments', String(assignments.length)],
+        ['Approved / Submitted', String(approvedCount)],
+        ['Pending Review', String(pendingCount)],
+        ['Not Submitted', String(notSubmittedCount)],
+      ],
+      tableHeaders: ['Assignment', 'Roll No.', 'Student Name', 'File', 'Status'],
+      tableRows: rows.map((r) => [r[0], r[3], r[4], r[5], r[7]]),
+      summaryText: `Dynamic University Assignment Report — Approved: ${approvedCount}, Pending Review: ${pendingCount}, Not Submitted: ${notSubmittedCount}.`,
+    });
   };
 
   return (
     <section className="overview-container" aria-label="Assignment Management">
+      {isAdmin && (
+        <div className="glass-card search-bar-card">
+          <div className="search-bottom-row">
+            <div>
+              <h2 className="card-title">Overall Assignment Submissions</h2>
+              <p className="card-subtitle">
+                Download Submitted, Pending Review &amp; Not Submitted status for all students
+              </p>
+            </div>
+            <div className="card-actions">
+              <button
+                type="button"
+                className="btn-card-pill"
+                disabled={assignments.length === 0}
+                onClick={handleExportOverallCsv}
+              >
+                <Download size={13} />
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                className="btn-mint-primary btn-sm"
+                disabled={assignments.length === 0}
+                onClick={handleExportOverallPdf}
+              >
+                <Printer size={13} />
+                <span>PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className={isAdmin ? 'dashboard-grid' : 'overview-container'}>
         {isAdmin && (
           <div className="glass-card form-card">
@@ -90,7 +185,7 @@ export default function AssignmentsSection({
                 <h2 className="card-title">Upload Assignment</h2>
                 <p className="card-subtitle">Publish coursework and set submission deadlines</p>
               </div>
-              <span className="mode-badge mode-new">Admin</span>
+              <span className="mode-badge mode-new">Faculty</span>
             </div>
 
             <form onSubmit={handleCreate} className="student-form">
@@ -165,7 +260,7 @@ export default function AssignmentsSection({
                 <input
                   id="asgDesc"
                   type="text"
-                  placeholder="Brief guidelines or deliverable format"
+                  placeholder="PDF, PPT, or Document format instructions"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
@@ -182,9 +277,6 @@ export default function AssignmentsSection({
         <div className="students-card-grid">
           {assignments.map((asg) => {
             const submissionEntries = Object.entries(asg.submissions || {});
-            const submittedCount = submissionEntries.filter(
-              ([, v]) => v.status === 'Submitted' || v.status === 'Graded',
-            ).length;
             const mySub = currentStudentId
               ? asg.submissions?.[currentStudentId]
               : null;
@@ -223,87 +315,65 @@ export default function AssignmentsSection({
                 {isAdmin ? (
                   <div className="dept-metrics-row">
                     <div className="dept-metric">
-                      <span className="meta-label">Submissions</span>
-                      <strong className="meta-value">{submittedCount} Received</strong>
+                      <span className="meta-label">Uploaded Documents (PDF / PPT / Doc)</span>
+                      <strong className="meta-value">{submissionEntries.length} Uploaded</strong>
                     </div>
-                    <div className="card-actions" style={{ marginBottom: 6 }}>
-                      <button
-                        type="button"
-                        className="btn-card-pill"
-                        onClick={() => {
-                          const rows = buildSubmissionRows([asg]);
-                          downloadCsvFile(
-                            `${asg.id}_submissions.csv`,
-                            [
-                              'Assignment',
-                              'Subject',
-                              'Roll Number',
-                              'Student Name',
-                              'Submitted File',
-                              'Submitted Date',
-                              'Status',
-                            ],
-                            rows,
-                          );
-                        }}
-                      >
-                        <Download size={12} />
-                        <span>CSV</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-card-pill"
-                        onClick={() => {
-                          const rows = buildSubmissionRows([asg]);
-                          printA4Document({
-                            docTitle: 'Assignment Submission Report',
-                            docSubtitle: `${asg.title} (${asg.subject} • ${asg.department})`,
-                            badgeText: `${submittedCount} Submitted`,
-                            fields: [
-                              ['Assignment Title', asg.title],
-                              ['Subject', asg.subject],
-                              ['Department', asg.department],
-                              ['Faculty', asg.faculty],
-                              ['Deadline', asg.deadline],
-                              ['Total Submitted', `${submittedCount} Student(s)`],
-                            ],
-                            tableHeaders: [
-                              'Roll Number',
-                              'Student Name',
-                              'Submitted File',
-                              'Date',
-                              'Status',
-                            ],
-                            tableRows:
-                              rows.length > 0
-                                ? rows.map((r) => [r[2], r[3], r[4], r[5], r[6]])
-                                : [['-', 'No submissions received yet', '-', '-', 'Pending']],
-                            summaryText: `Dynamic University Assignment Registry — ${submittedCount} submission(s) recorded.`,
-                          });
-                        }}
-                      >
-                        <Printer size={12} />
-                        <span>PDF</span>
-                      </button>
-                    </div>
-                    <div className="tag-group">
-                      {submissionEntries.length === 0 ? (
-                        <span className="meta-label">No submissions yet</span>
-                      ) : (
-                        submissionEntries.map(([stuId, info]) => (
-                          <span
-                            key={stuId}
-                            className={`status-badge ${
-                              info.status === 'Pending'
-                                ? 'badge-leave'
-                                : 'badge-active'
-                            }`}
-                          >
-                            {stuId} ({studentNameMap[stuId] || 'Student'}): {info.status}
-                          </span>
-                        ))
-                      )}
-                    </div>
+
+                    {submissionEntries.length === 0 ? (
+                      <span className="meta-label">No student documents uploaded yet</span>
+                    ) : (
+                      <div className="leader-list">
+                        {submissionEntries.map(([stuId, info]) => (
+                          <div key={stuId} className="leader-row">
+                            <div>
+                              <div className="leader-name">
+                                {stuId} — {studentNameMap[stuId] || 'Student'}
+                              </div>
+                              <div className="leader-dept">
+                                {info.fileName} &bull; {info.submittedAt}
+                              </div>
+                            </div>
+                            <div className="card-actions" style={{ gap: 6 }}>
+                              <span
+                                className={`status-badge ${
+                                  info.status === 'Approved' || info.status === 'Submitted'
+                                    ? 'badge-active'
+                                    : 'badge-leave'
+                                }`}
+                              >
+                                {info.status}
+                              </span>
+                              <button
+                                type="button"
+                                className="btn-card-pill"
+                                onClick={() =>
+                                  setViewingSubmission({
+                                    assignmentId: asg.id,
+                                    assignmentTitle: asg.title,
+                                    stuId,
+                                    studentName: studentNameMap[stuId] || 'Student',
+                                    ...info,
+                                  })
+                                }
+                              >
+                                <Eye size={12} />
+                                <span>View</span>
+                              </button>
+                              {info.status !== 'Approved' && onReviewAssignment && (
+                                <button
+                                  type="button"
+                                  className="btn-mint-primary btn-sm"
+                                  onClick={() => onReviewAssignment(asg.id, stuId, 'Approved')}
+                                >
+                                  <Check size={12} />
+                                  <span>Approve</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="assignment-submit-box">
@@ -318,29 +388,17 @@ export default function AssignmentsSection({
                         <span className="meta-label">{mySub.submittedAt}</span>
                       </div>
                     ) : (
-                      <div className="search-top-row">
-                        <input
-                          type="text"
-                          className="search-input"
-                          style={{ paddingLeft: 14 }}
-                          placeholder="Submission file name or GitHub link..."
-                          value={fileDrafts[asg.id] || ''}
-                          onChange={(e) =>
-                            setFileDrafts((prev) => ({
-                              ...prev,
-                              [asg.id]: e.target.value,
-                            }))
-                          }
-                        />
-                        <button
-                          type="button"
-                          className="btn-mint-primary"
-                          style={{ flex: '0 0 auto' }}
-                          onClick={() => handleStudentSubmit(asg.id)}
-                        >
+                      <div className="card-actions">
+                        <label className="btn-mint-primary" style={{ cursor: 'pointer' }}>
                           <FileUp size={15} />
-                          <span>Submit</span>
-                        </button>
+                          <span>Upload PDF / PPT / Doc</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.ppt,.pptx,.doc,.docx"
+                            style={{ display: 'none' }}
+                            onChange={(e) => handleStudentFileUpload(asg.id, e)}
+                          />
+                        </label>
                       </div>
                     )}
                   </div>
@@ -350,6 +408,115 @@ export default function AssignmentsSection({
           })}
         </div>
       </div>
+
+      {/* Faculty Document Viewer & Approval Modal */}
+      {viewingSubmission && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="View Student Assignment"
+          onClick={() => setViewingSubmission(null)}
+        >
+          <div
+            className="glass-card modal-card"
+            style={{ maxWidth: 680 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h2 className="modal-title">{viewingSubmission.assignmentTitle}</h2>
+                <p className="modal-subtitle">
+                  {viewingSubmission.stuId} — {viewingSubmission.studentName} &bull;{' '}
+                  {viewingSubmission.fileName}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-circle-btn"
+                onClick={() => setViewingSubmission(null)}
+                aria-label="Close document preview"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ marginTop: 14 }}>
+              {viewingSubmission.dataUrl &&
+              viewingSubmission.fileType?.includes('pdf') ? (
+                <iframe
+                  title={viewingSubmission.fileName}
+                  src={viewingSubmission.dataUrl}
+                  style={{ width: '100%', height: 380, border: '1px solid #cbd5e1', borderRadius: 8 }}
+                />
+              ) : (
+                <div className="doc-vault-card">
+                  <div>
+                    <strong>{viewingSubmission.fileName}</strong>
+                    <p className="doc-vault-meta">
+                      Submitted on {viewingSubmission.submittedAt} &bull; Status:{' '}
+                      {viewingSubmission.status}
+                    </p>
+                  </div>
+                  {viewingSubmission.dataUrl && (
+                    <a
+                      href={viewingSubmission.dataUrl}
+                      download={viewingSubmission.fileName}
+                      className="btn-card-pill"
+                    >
+                      <Download size={13} />
+                      <span>Download File</span>
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="modal-footer" style={{ marginTop: 16 }}>
+              <button
+                type="button"
+                className="btn-soft-pill"
+                onClick={() => setViewingSubmission(null)}
+              >
+                Close
+              </button>
+              {onReviewAssignment && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-card-pill btn-card-delete"
+                    onClick={() => {
+                      onReviewAssignment(
+                        viewingSubmission.assignmentId,
+                        viewingSubmission.stuId,
+                        'Rejected',
+                      );
+                      setViewingSubmission(null);
+                    }}
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-mint-primary"
+                    onClick={() => {
+                      onReviewAssignment(
+                        viewingSubmission.assignmentId,
+                        viewingSubmission.stuId,
+                        'Approved',
+                      );
+                      setViewingSubmission(null);
+                    }}
+                  >
+                    <Check size={14} />
+                    <span>Approve Submission</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

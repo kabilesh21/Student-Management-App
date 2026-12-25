@@ -1,206 +1,129 @@
-import { INITIAL_STUDENTS } from './initialStudents';
+import { FACULTY_CLASS_TEACHERS, INITIAL_STUDENTS } from './initialStudents';
 import { INITIAL_STUDENT_PROFILES } from './studentProfilesData';
 
-export const INITIAL_FACULTY = [
-  {
-    id: 'fac-1',
-    facultyId: 'FAC-101',
-    name: 'Dr. Senthil Kumar R',
-    email: 'senthil.kumar@dynamicuniversity.edu.in',
-    department: 'Computer Science',
-    subjects: ['Data Structures & Algorithms', 'Operating Systems', 'Compiler Design'],
-    assignedClasses: ['CS - 1st Year', 'CS - 2nd Year', 'CS - 3rd Year'],
-    office: 'Block A - 204',
-  },
-  {
-    id: 'fac-2',
-    facultyId: 'FAC-102',
-    name: 'Dr. Meenakshi Sundaram',
-    email: 'meenakshi.s@dynamicuniversity.edu.in',
-    department: 'Computer Science',
-    subjects: ['Computer Networks', 'Software Engineering', 'Distributed Computing'],
-    assignedClasses: ['CS - 2nd Year', 'CS - 3rd Year', 'CS - 4th Year'],
-    office: 'Block A - 208',
-  },
-  {
-    id: 'fac-3',
-    facultyId: 'FAC-103',
-    name: 'Prof. Anandhi Natarajan',
-    email: 'anandhi.n@dynamicuniversity.edu.in',
-    department: 'Data Science',
-    subjects: ['Machine Learning', 'Statistical Modeling', 'Big Data Analytics'],
-    assignedClasses: ['DS - 1st Year', 'DS - 3rd Year', 'DS - 4th Year'],
-    office: 'Block B - 312',
-  },
-  {
-    id: 'fac-4',
-    facultyId: 'FAC-104',
-    name: 'Dr. Karthikeyan P',
-    email: 'karthikeyan.p@dynamicuniversity.edu.in',
-    department: 'Data Science',
-    subjects: ['Deep Learning', 'Natural Language Processing', 'Data Mining'],
-    assignedClasses: ['DS - 2nd Year', 'DS - 3rd Year', 'DS - 4th Year'],
-    office: 'Block B - 318',
-  },
-  {
-    id: 'fac-5',
-    facultyId: 'FAC-105',
-    name: 'Dr. Priya Nair',
-    email: 'priya.nair@dynamicuniversity.edu.in',
-    department: 'Information Technology',
-    subjects: ['Database Management Systems', 'Cloud Architecture', 'Web Engineering'],
-    assignedClasses: ['IT - 2nd Year', 'IT - 3rd Year', 'IT - 4th Year'],
-    office: 'IT Park - 118',
-  },
-  {
-    id: 'fac-6',
-    facultyId: 'FAC-106',
-    name: 'Prof. Arulmozhi Selvan',
-    email: 'arulmozhi.s@dynamicuniversity.edu.in',
-    department: 'Information Technology',
-    subjects: ['Information Security', 'Mobile App Development', 'DevOps & Containers'],
-    assignedClasses: ['IT - 1st Year', 'IT - 2nd Year', 'IT - 3rd Year'],
-    office: 'IT Park - 122',
-  },
-  {
-    id: 'fac-7',
-    facultyId: 'FAC-107',
-    name: 'Prof. Muthukumar V',
-    email: 'muthukumar.v@dynamicuniversity.edu.in',
-    department: 'Electrical Engineering',
-    subjects: ['Digital Circuits', 'Embedded Systems', 'Power Electronics'],
-    assignedClasses: ['EE - 2nd Year', 'EE - 3rd Year', 'EE - 4th Year'],
-    office: 'Block C - 105',
-  },
-  {
-    id: 'fac-8',
-    facultyId: 'FAC-108',
-    name: 'Dr.Revathi Venkataraman',
-    email: 'revathi.v@dynamicuniversity.edu.in',
-    department: 'Electrical Engineering',
-    subjects: ['Control Systems', 'Electrical Machines', 'Smart Grids'],
-    assignedClasses: ['EE - 1st Year', 'EE - 3rd Year'],
-    office: 'Block C - 112',
-  },
-  {
-    id: 'fac-9',
-    facultyId: 'FAC-109',
-    name: 'Dr. Kavitha Balasubramanian',
-    email: 'kavitha.b@dynamicuniversity.edu.in',
-    department: 'Business Administration',
-    subjects: ['Financial Accounting', 'Operations Strategy', 'Business Analytics'],
-    assignedClasses: ['BBA - 2nd Year', 'BBA - 3rd Year'],
-    office: 'Block D - 209',
-  },
-  {
-    id: 'fac-10',
-    facultyId: 'FAC-110',
-    name: 'Prof. Vignesh Rajendran',
-    email: 'vignesh.r@dynamicuniversity.edu.in',
-    department: 'Business Administration',
-    subjects: ['Marketing Management', 'Human Resource Management', 'Corporate Law'],
-    assignedClasses: ['BBA - 1st Year', 'BBA - 4th Year'],
-    office: 'Block D - 214',
-  },
-  {
-    id: 'fac-11',
-    facultyId: 'FAC-111',
-    name: 'Prof. Raghavan T',
-    email: 'raghavan.t@dynamicuniversity.edu.in',
-    department: 'Mechanical Engineering',
-    subjects: ['Engineering Mechanics', 'Thermodynamics', 'CAD/CAM Systems'],
-    assignedClasses: ['ME - 2nd Year', 'ME - 3rd Year'],
-    office: 'Block E - 102',
-  },
-  {
-    id: 'fac-12',
-    facultyId: 'FAC-112',
-    name: 'Dr. Balasubramanian K',
-    email: 'bala.k@dynamicuniversity.edu.in',
-    department: 'Mechanical Engineering',
-    subjects: ['Fluid Mechanics', 'Manufacturing Tech', 'Finite Element Analysis'],
-    assignedClasses: ['ME - 1st Year', 'ME - 4th Year'],
-    office: 'Block E - 108',
-  },
-];
+export const INITIAL_FACULTY = FACULTY_CLASS_TEACHERS.map((f) => ({
+  ...f,
+  subjects: [`${f.department} Core`, `${f.department} Lab`],
+  assignedClasses: [`${f.department} — All Semesters`],
+}));
 
-// Semester-varied 6 Mandatory Courses per Department with Varied Faculties
-const DEPT_COURSE_TEMPLATES = [
+// All 8 Semesters × 7 Departments × 6 Unique Courses per Semester
+const DEPT_8SEM_CURRICULUM = [
   {
     codePrefix: 'CS',
     degree: 'B.E. Computer Science & Engineering',
     department: 'Computer Science',
-    faculties: ['Dr. Senthil Kumar R', 'Dr. Meenakshi Sundaram', 'Dr. Priya Nair'],
+    faculty: 'Dr. Senthil Kumar R',
     semesters: {
-      'Semester 1': ['Problem Solving & Python', 'Engineering Mathematics I', 'Digital Logic Design', 'Discrete Structures', 'Engineering Physics', 'Python Programming Lab'],
-      'Semester 3': ['Data Structures & Algorithms', 'Object Oriented Programming', 'Computer Organization', 'Discrete Mathematics', 'Digital Principles', 'Data Structures Lab'],
-      'Semester 5': ['Operating Systems', 'Database Management Systems', 'Computer Networks', 'Compiler Design', 'Software Engineering', 'OS & DBMS Integrated Lab'],
-      'Semester 7': ['Distributed Cloud Systems', 'Cryptography & Network Security', 'Artificial Intelligence', 'Big Data Engineering', 'DevOps & Microservices', 'Capstone Project Phase I'],
+      'Semester 1': ['Problem Solving with Python', 'Linear Algebra for Computing', 'Digital Logic Fundamentals', 'Computer Systems Architecture', 'Technical English for Engineers', 'Python Programming Lab'],
+      'Semester 2': ['C Programming & Pointers', 'Discrete Mathematical Structures', 'Object Oriented Programming in C++', 'Computer Organization & Assembly', 'Engineering Physics for Computing', 'C & OOP Lab'],
+      'Semester 3': ['Data Structures & Algorithms', 'Java Application Development', 'Operating System Principles', 'Theory of Computation', 'Digital Signal Processing', 'Algorithms & Java Lab'],
+      'Semester 4': ['Database Management Systems', 'Design & Analysis of Algorithms', 'Computer Networks & Protocols', 'Software Engineering Methods', 'Microprocessors & Interfacing', 'DBMS & Networks Lab'],
+      'Semester 5': ['Compiler Design & Parsing', 'Distributed Systems', 'Cryptography & Network Security', 'Web Technologies & React', 'Cloud Computing Essentials', 'Compiler & Web Lab'],
+      'Semester 6': ['Artificial Intelligence Systems', 'Machine Learning Engineering', 'High Performance Computing', 'Agile & DevOps Engineering', 'Human Computer Interaction', 'AI & Cloud Lab'],
+      'Semester 7': ['Deep Learning Architectures', 'Blockchain & Smart Contracts', 'Quantum Computing Intro', 'Information Retrieval Systems', 'Software Quality & Testing', 'Capstone Project Phase I'],
+      'Semester 8': ['Edge AI & Autonomous Systems', 'Enterprise Microservices', 'Cyber Defense Operations', 'Tech Ethics & IPR', 'Open Source Engineering', 'Capstone Project Phase II'],
     },
   },
   {
     codePrefix: 'DS',
     degree: 'B.Tech Artificial Intelligence & Data Science',
     department: 'Data Science',
-    faculties: ['Prof. Anandhi Natarajan', 'Dr. Karthikeyan P', 'Dr. Priya Nair'],
+    faculty: 'Prof. Anandhi Natarajan',
     semesters: {
-      'Semester 1': ['Foundations of Data Science', 'Linear Algebra & Calculus', 'Python for Analytics', 'Probability & Statistics', 'Communication Skills', 'Data Wrangling Lab'],
-      'Semester 3': ['Statistical Modeling', 'Data Structures for AI', 'Database Systems & SQL', 'Exploratory Data Analysis', 'Optimization Techniques', 'R & Python Analytics Lab'],
-      'Semester 5': ['Machine Learning Foundations', 'Big Data Analytics & Spark', 'Deep Learning & Neural Nets', 'Data Visualization & BI', 'Natural Language Processing', 'ML & Deep Learning Lab'],
-      'Semester 7': ['Generative AI & LLMs', 'Reinforcement Learning', 'MLOps & Model Deployment', 'Computer Vision', 'AI Ethics & Governance', 'AI Research Project'],
+      'Semester 1': ['Foundations of Data Science', 'Differential Calculus & Matrices', 'R Programming Basics', 'Statistical Thinking', 'Data Literacy & Communication', 'R & Spreadsheet Lab'],
+      'Semester 2': ['Python for Data Analytics', 'Probability & Random Variables', 'Data Structures for Analytics', 'SQL & Relational Modeling', 'Linear Optimization', 'Python Data Wrangling Lab'],
+      'Semester 3': ['Inferential Statistics', 'Exploratory Data Analysis', 'NoSQL & Graph Databases', 'Time Series Forecasting', 'Numerical Methods for AI', 'EDA & Visualization Lab'],
+      'Semester 4': ['Supervised Machine Learning', 'Feature Engineering & Selection', 'Big Data Hadoop Ecosystem', 'Bayesian Data Analysis', 'Recommender Systems', 'ML Modeling Lab'],
+      'Semester 5': ['Unsupervised & Clustering Models', 'Apache Spark & Streaming', 'Deep Neural Networks', 'Business Intelligence & Tableau', 'Natural Language Understanding', 'Big Data & Spark Lab'],
+      'Semester 6': ['Computer Vision & OpenCV', 'Reinforcement Learning', 'Generative AI & Transformers', 'MLOps & Model Serving', 'Graph Neural Networks', 'Deep Learning Studio Lab'],
+      'Semester 7': ['Large Language Models (LLMs)', 'Explainable & Responsible AI', 'Speech & Audio Analytics', 'Healthcare Data Analytics', 'Financial Risk Modeling', 'Data Science Thesis Phase I'],
+      'Semester 8': ['Multi-Modal AI Systems', 'Federated & Privacy AI', 'Automated ML Pipelines', 'AI Product Management', 'Data Governance & Compliance', 'Data Science Thesis Phase II'],
     },
   },
   {
     codePrefix: 'IT',
     degree: 'B.Tech Information Technology',
     department: 'Information Technology',
-    faculties: ['Dr. Priya Nair', 'Prof. Arulmozhi Selvan', 'Dr. Meenakshi Sundaram'],
+    faculty: 'Dr. Priya Nair',
     semesters: {
-      'Semester 2': ['C & Data Structures', 'Web Fundamentals (HTML/CSS/JS)', 'Digital Computer Principles', 'Engineering Mathematics II', 'Environmental Science', 'Web & C Programming Lab'],
-      'Semester 4': ['Cloud Architecture & DevOps', 'Full-Stack Web Engineering', 'Database Systems & TiDB Cloud', 'Information & Network Security', 'Object Oriented Analysis & Design', 'Mobile Application Development'],
-      'Semester 6': ['Distributed Web Services', 'Cyber Forensics & Ethical Hacking', 'Enterprise Java & Spring', 'Software Testing & QA', 'UI/UX Design Systems', 'Cloud & Full-Stack Lab'],
-      'Semester 8': ['Edge Computing & IoT', 'Blockchain Technologies', 'Site Reliability Engineering', 'IT Service Management', 'Tech Entrepreneurship', 'Major Industry Project'],
+      'Semester 1': ['IT Fundamentals & Linux', 'Applied Mathematics for IT', 'Web Markup (HTML5 & CSS3)', 'Digital Electronics for IT', 'Professional Communication', 'Linux & HTML5 Lab'],
+      'Semester 2': ['Modern JavaScript (ES6+)', 'Data Structures in Java', 'Database Concepts & SQL', 'Computer Hardware & Peripherals', 'Environmental IT Sustainability', 'JavaScript & SQL Lab'],
+      'Semester 3': ['Full-Stack Web Engineering', 'Object Oriented Analysis & Design', 'Operating Systems & Shell', 'Data Communication Networks', 'UI/UX Wireframing & Design', 'Full-Stack Web Lab'],
+      'Semester 4': ['Cloud Architecture & AWS/Azure', 'TiDB & Distributed Databases', 'Information & Cyber Security', 'Mobile App Dev (Android/Flutter)', 'Software Testing & Automation', 'Cloud & Mobile Lab'],
+      'Semester 5': ['DevOps, Docker & Kubernetes', 'Enterprise Java & Spring Boot', 'REST & GraphQL API Design', 'Network Forensics & Auditing', 'IT Service Management (ITIL)', 'DevOps & API Lab'],
+      'Semester 6': ['Serverless & Edge Computing', 'Web Performance & Accessibility', 'Identity & Access Management', 'E-Commerce & Payment Gateways', 'Software Project Management', 'Enterprise Security Lab'],
+      'Semester 7': ['Site Reliability Engineering', 'Zero Trust Network Architecture', 'IoT Cloud Integration', 'Progressive Web Apps (PWA)', 'IT Governance & Risk', 'IT Industry Project I'],
+      'Semester 8': ['FinTech & UPI Systems', 'Digital Twin Platforms', 'Cloud Cost Optimization', 'Tech Entrepreneurship & SaaS', 'Compliance & GDPR/DPDP Act', 'IT Industry Project II'],
     },
   },
   {
     codePrefix: 'EE',
     degree: 'B.E. Electrical & Electronics Engineering',
     department: 'Electrical Engineering',
-    faculties: ['Prof. Muthukumar V', 'Dr. Revathi Venkataraman', 'Prof. Arulmozhi Selvan'],
+    faculty: 'Prof. Muthukumar V',
     semesters: {
-      'Semester 1': ['Basic Electrical Engineering', 'Circuit Theory', 'Engineering Mathematics I', 'Applied Physics', 'Engineering Graphics', 'Circuits & Simulation Lab'],
-      'Semester 3': ['Electromagnetic Fields', 'Electronic Devices & Circuits', 'Electrical Machines I', 'Signals & Systems', 'Measurements & Instrumentation', 'Analog Electronics Lab'],
-      'Semester 5': ['Digital Logic & Circuits', 'Embedded Systems & Microcontrollers', 'Power Electronics & Drives', 'Control Systems Engineering', 'Electrical Machines II', 'Renewable Energy & Smart Grids'],
-      'Semester 7': ['High Voltage Engineering', 'Power System Protection', 'Electric Vehicle Powertrains', 'Industrial Automation & PLC', 'Energy Auditing', 'EEE Capstone Project'],
+      'Semester 1': ['Basic Electrical Engineering', 'Engineering Circuit Theory', 'Vector Calculus & Transforms', 'Materials for Electrical Engg', 'Engineering Graphics & Drafting', 'Electrical Wiring & Circuits Lab'],
+      'Semester 2': ['Network Analysis & Synthesis', 'Analog Electronic Devices', 'Electromagnetic Field Theory', 'Measurements & Sensors', 'Applied Chemistry for Energy', 'Analog & Network Lab'],
+      'Semester 3': ['DC Machines & Transformers', 'Digital Logic & Verilog', 'Signals & Linear Systems', 'Electronic Instrumentation', 'Thermodynamics for Power', 'DC Machines & Digital Lab'],
+      'Semester 4': ['Synchronous & Induction Motors', 'Linear Integrated Circuits', 'Control Systems Engineering', 'Transmission & Distribution', 'Microcontrollers (ARM/8051)', 'AC Machines & Control Lab'],
+      'Semester 5': ['Power Electronics & Inverters', 'Embedded Systems & RTOS', 'Power System Analysis', 'Renewable Solar & Wind Grids', 'Industrial PLC & SCADA', 'Power Electronics Lab'],
+      'Semester 6': ['Electric Vehicle Powertrains', 'Power System Protection', 'Smart Grid & Microgrids', 'VLSI Design for Power', 'Battery Management Systems', 'EV & Embedded Lab'],
+      'Semester 7': ['High Voltage Engineering', 'FACTS & HVDC Transmission', 'Energy Auditing & Conservation', 'Robotics Actuators & Drives', 'Power Quality Management', 'EEE Design Project I'],
+      'Semester 8': ['Grid-Scale Energy Storage', 'Substation Automation', 'Industrial Safety & Standards', 'Smart Metering Infrastructure', 'Power Market Economics', 'EEE Design Project II'],
     },
   },
   {
     codePrefix: 'ME',
     degree: 'B.E. Mechanical Engineering',
     department: 'Mechanical Engineering',
-    faculties: ['Prof. Raghavan T', 'Dr. Balasubramanian K', 'Prof. Muthukumar V'],
+    faculty: 'Prof. Raghavan T',
     semesters: {
-      'Semester 1': ['Engineering Mechanics', 'Engineering Graphics & CAD', 'Materials Science', 'Applied Chemistry', 'Calculus & Matrices', 'Workshop & Machining Practice'],
-      'Semester 3': ['Strength of Materials', 'Fluid Mechanics & Machinery', 'Manufacturing Technology I', 'Engineering Metallurgy', 'Kinematics of Machinery', 'Fluid & Metrology Lab'],
-      'Semester 5': ['Engineering Thermodynamics', 'CAD / CAM & Solid Modeling', 'Dynamics of Machinery', 'Manufacturing Technology II', 'Heat & Mass Transfer', 'Finite Element Analysis'],
-      'Semester 7': ['Robotics & Mechatronics', 'Automobile Engineering', 'Additive Manufacturing (3D)', 'Industrial Engineering & TQM', 'Computational Fluid Dynamics', 'Mechanical Design Project'],
+      'Semester 1': ['Engineering Mechanics (Statics)', 'Engineering Drawing & AutoCAD', 'Engineering Metallurgy', 'Workshop & Carpentry Practice', 'Applied Mechanics Calculus', 'CAD & Workshop Lab'],
+      'Semester 2': ['Engineering Dynamics', 'Strength of Materials I', 'Basic Thermodynamics', 'Manufacturing Processes I', 'Fluid Properties & Statics', 'Materials Testing Lab'],
+      'Semester 3': ['Fluid Mechanics & Hydraulics', 'Strength of Materials II', 'Kinematics of Machinery', 'Casting, Welding & Forming', 'Engineering Metrology', 'Fluid & Metrology Lab'],
+      'Semester 4': ['Applied Thermal Engineering', 'Dynamics of Machinery', 'Machining & CNC Technology', '3D Solid Modeling (SolidWorks)', 'Industrial Engineering Basics', 'Thermal & CNC Lab'],
+      'Semester 5': ['Heat & Mass Transfer', 'Design of Machine Elements', 'CAD / CAM Integration', 'Hydraulic & Pneumatic Systems', 'Operations & Lean Six Sigma', 'CAD/CAM Simulation Lab'],
+      'Semester 6': ['Finite Element Analysis (FEA)', 'Automobile Chassis & Engines', 'Robotics & Industrial Automation', 'Refrigeration & Air Conditioning', 'Non-Destructive Testing', 'FEA & Robotics Lab'],
+      'Semester 7': ['Additive Manufacturing (3D Print)', 'Computational Fluid Dynamics', 'Mechatronics System Design', 'Composite & Smart Materials', 'Total Quality Management', 'Mechanical Project Phase I'],
+      'Semester 8': ['Hybrid & Electric Vehicle Design', 'Turbomachinery & Propulsion', 'Plant Layout & Maintenance', 'Product Lifecycle Management', 'Industrial Safety Engineering', 'Mechanical Project Phase II'],
     },
   },
   {
     codePrefix: 'BA',
     degree: 'BBA Business Administration',
     department: 'Business Administration',
-    faculties: ['Dr. Kavitha Balasubramanian', 'Prof. Vignesh Rajendran', 'Prof. Anandhi Natarajan'],
+    faculty: 'Dr. Kavitha Balasubramanian',
     semesters: {
-      'Semester 1': ['Principles of Management', 'Microeconomics', 'Business Accounting', 'Business Communication', 'Quantitative Techniques', 'Spreadsheet Modeling Lab'],
-      'Semester 3': ['Cost & Management Accounting', 'Organizational Behavior', 'Business Statistics', 'Macroeconomics', 'Operations Research', 'ERP & Tally Practical'],
-      'Semester 5': ['Financial Accounting & Reporting', 'Operations & Supply Chain Strategy', 'Business Analytics & Excel Modeling', 'Marketing Management & Digital Ads', 'Human Resource Management', 'Corporate Law & Business Ethics'],
-      'Semester 7': ['Strategic Management', 'International Business', 'Investment & Portfolio Mgmt', 'Entrepreneurship & Startups', 'Consumer Behavior', 'Industry Internship Project'],
+      'Semester 1': ['Principles of Management', 'Microeconomic Analysis', 'Financial Accounting Basics', 'Business Communication Skills', 'Business Mathematics', 'Spreadsheet Modeling Lab'],
+      'Semester 2': ['Organizational Behavior', 'Macroeconomic Policy', 'Cost & Management Accounting', 'Business Statistics', 'Indian Business Environment', 'Accounting Tally Lab'],
+      'Semester 3': ['Human Resource Management', 'Marketing Management', 'Corporate Finance', 'Operations Research', 'Business Law & Contracts', 'CRM & Sales Simulation Lab'],
+      'Semester 4': ['Operations & Supply Chain Mgmt', 'Consumer Behavior Analysis', 'Management Information Systems', 'Taxation & GST Practice', 'Research Methodology', 'Business Analytics Lab'],
+      'Semester 5': ['Financial Markets & Banking', 'Digital Marketing & SEO', 'Strategic Management', 'Entrepreneurship & New Ventures', 'Compensation & Labor Laws', 'Digital Campaign Lab'],
+      'Semester 6': ['International Trade & Export', 'Investment & Portfolio Mgmt', 'Retail & E-Commerce Strategy', 'Corporate Governance & Ethics', 'Change & Leadership Mgmt', 'ERP & SAP Business Lab'],
+      'Semester 7': ['Mergers & Corporate Valuation', 'Brand & Product Management', 'Global Logistics & Warehousing', 'Startup Funding & Pitching', 'Negotiation & Conflict Mgmt', 'Industry Internship Project'],
+      'Semester 8': ['FinTech & Digital Banking', 'Sustainable ESG Management', 'Cross-Cultural Management', 'Consulting & Case Studies', 'Intellectual Property Rights', 'BBA Capstone Dissertation'],
+    },
+  },
+  {
+    codePrefix: 'EC',
+    degree: 'B.E. Electronics & Communication Engineering',
+    department: 'Electronics & Communication',
+    faculty: 'Dr. Muruganandam S',
+    semesters: {
+      'Semester 1': ['Electronic Devices & Physics', 'Circuit Analysis for ECE', 'Complex Variables & Equations', 'C Programming for Embedded', 'Engineering Acoustics & Optics', 'Devices & C Lab'],
+      'Semester 2': ['Electronic Circuits & Amplifiers', 'Digital System Design', 'Signals & Continuous Systems', 'Electromagnetic Waves', 'Nanoelectronics Overview', 'Digital & Analog Lab'],
+      'Semester 3': ['Analog Communication Systems', 'Discrete-Time Signal Processing', 'CMOS VLSI Fundamentals', 'Microprocessor 8086 & ARM', 'Transmission Lines & Waveguides', 'DSP & Microprocessor Lab'],
+      'Semester 4': ['Digital Communication Systems', 'Antenna & Wave Propagation', 'Embedded C & IoT Nodes', 'Linear Control Theory', 'Optical Fiber Communication', 'Communication & Antenna Lab'],
+      'Semester 5': ['VLSI Chip Design & Verification', 'Wireless & 5G Networks', 'Microwave & Radar Engineering', 'Computer Vision Hardware', 'FPGA Prototyping (VHDL)', 'VLSI & FPGA Lab'],
+      'Semester 6': ['Satellite & Space Communication', 'IoT Edge Protocols (LoRa/MQTT)', 'RF Integrated Circuits', 'Biomedical Signal Processing', 'System-on-Chip (SoC) Design', 'RF & IoT Lab'],
+      'Semester 7': ['6G & Millimeter Wave Tech', 'Autonomous Drone Avionics', 'ASIC Physical Design', 'Cognitive Radio Networks', 'Photonics & Optoelectronics', 'ECE Capstone Project I'],
+      'Semester 8': ['Quantum Communication Intro', 'Hardware Security & Trojans', 'Telecom Standards & Spectrum', 'Wearable Sensor Systems', 'Engineering Entrepreneurship', 'ECE Capstone Project II'],
     },
   },
 ];
 
-export const INITIAL_COURSES = DEPT_COURSE_TEMPLATES.flatMap((deptCfg) =>
+export const INITIAL_COURSES = DEPT_8SEM_CURRICULUM.flatMap((deptCfg) =>
   Object.entries(deptCfg.semesters).map(([semester, subjectNames]) => {
     const semNum = semester.replace(/\D/g, '');
     return {
@@ -215,7 +138,7 @@ export const INITIAL_COURSES = DEPT_COURSE_TEMPLATES.flatMap((deptCfg) =>
         type: 'mandatory',
         theoryMarks: idx === 5 ? 60 : idx % 2 === 0 ? 80 : 100,
         practicalMarks: idx === 5 ? 40 : idx % 2 === 0 ? 20 : 0,
-        faculty: deptCfg.faculties[(idx + Number(semNum)) % deptCfg.faculties.length],
+        faculty: deptCfg.faculty,
         credits: idx < 3 ? 4 : 3,
       })),
     };
@@ -243,7 +166,7 @@ function buildDeptSchedule(dept, className, roomPrefix, courseSubjects, defaultF
     PERIOD_SLOTS.forEach((p, slotIdx) => {
       if (p.isBreak) {
         rows.push({
-          id: `tt-${dept.slice(0, 2).toLowerCase()}-${dayIdx}-${slotIdx}`,
+          id: `tt-${dept.slice(0, 3).toLowerCase()}-${dayIdx}-${slotIdx}`,
           day,
           period: p.period,
           slot: p.slot,
@@ -258,7 +181,7 @@ function buildDeptSchedule(dept, className, roomPrefix, courseSubjects, defaultF
         const sub = courseSubjects[(dayIdx + classCounter) % courseSubjects.length];
         classCounter += 1;
         rows.push({
-          id: `tt-${dept.slice(0, 2).toLowerCase()}-${dayIdx}-${slotIdx}`,
+          id: `tt-${dept.slice(0, 3).toLowerCase()}-${dayIdx}-${slotIdx}`,
           day,
           period: p.period,
           slot: p.slot,
@@ -275,50 +198,56 @@ function buildDeptSchedule(dept, className, roomPrefix, courseSubjects, defaultF
   return rows;
 }
 
-export const INITIAL_TIMETABLE = [
-  ...buildDeptSchedule('Computer Science', 'CS - Regular', 'Block A', INITIAL_COURSES[2].subjects, 'Dr. Senthil Kumar R'),
-  ...buildDeptSchedule('Data Science', 'DS - Regular', 'Block B', INITIAL_COURSES[6].subjects, 'Prof. Anandhi Natarajan'),
-  ...buildDeptSchedule('Information Technology', 'IT - Regular', 'IT Park', INITIAL_COURSES[9].subjects, 'Dr. Priya Nair'),
-  ...buildDeptSchedule('Electrical Engineering', 'EE - Regular', 'Block C', INITIAL_COURSES[14].subjects, 'Prof. Muthukumar V'),
-  ...buildDeptSchedule('Mechanical Engineering', 'ME - Regular', 'Block E', INITIAL_COURSES[18].subjects, 'Prof. Raghavan T'),
-  ...buildDeptSchedule('Business Administration', 'BBA - Regular', 'Block D', INITIAL_COURSES[22].subjects, 'Dr. Kavitha Balasubramanian'),
-];
+export const INITIAL_TIMETABLE = DEPT_8SEM_CURRICULUM.flatMap((deptCfg, idx) => {
+  const sem5 = deptCfg.semesters['Semester 5'].map((name) => ({
+    name,
+    faculty: deptCfg.faculty,
+  }));
+  return buildDeptSchedule(
+    deptCfg.department,
+    `${deptCfg.codePrefix} - Regular`,
+    `Block ${String.fromCharCode(65 + idx)}`,
+    sem5,
+    deptCfg.faculty,
+  );
+});
 
 export const INITIAL_ASSIGNMENTS = [
   {
     id: 'asg-1',
-    title: 'Binary Trees & Graph Traversal Lab',
+    title: 'Data Structures & Graph Traversal Lab',
     subject: 'Data Structures & Algorithms',
     department: 'Computer Science',
     deadline: '2026-12-30',
     faculty: 'Dr. Senthil Kumar R',
-    description: 'Implement BFS, DFS, and Dijkstra shortest path with unit tests.',
+    description: 'Upload PDF/PPT/Doc report implementing BFS, DFS, and Dijkstra shortest path.',
     submissions: {
-      'STU-2026-001': { status: 'Submitted', fileName: 'karthik_graphs.zip', submittedAt: '2026-12-22' },
+      'STU-2026-001': { status: 'Approved', fileName: 'karthik_graphs.pdf', fileType: 'application/pdf', submittedAt: '2026-12-22' },
+      'STU-2026-002': { status: 'Pending Review', fileName: 'divya_graphs_lab.pptx', fileType: 'application/vnd.ms-powerpoint', submittedAt: '2026-12-23' },
     },
   },
   {
     id: 'asg-2',
     title: 'Regression & Classification Report',
-    subject: 'Machine Learning Foundations',
+    subject: 'Supervised Machine Learning',
     department: 'Data Science',
     deadline: '2027-01-04',
     faculty: 'Prof. Anandhi Natarajan',
-    description: 'Compare logistic regression and random forest accuracy on UCI dataset.',
+    description: 'Upload PDF comparing logistic regression and random forest accuracy.',
     submissions: {
-      'STU-2026-002': { status: 'Graded', fileName: 'divya_ml_report.pdf', submittedAt: '2026-12-20' },
+      'STU-2026-031': { status: 'Pending Review', fileName: 'ml_report_ds.pdf', fileType: 'application/pdf', submittedAt: '2026-12-24' },
     },
   },
   {
     id: 'asg-3',
     title: 'TiDB Cloud Schema & REST API Design',
-    subject: 'Cloud Architecture & DevOps',
+    subject: 'TiDB & Distributed Databases',
     department: 'Information Technology',
     deadline: '2027-01-06',
     faculty: 'Dr. Priya Nair',
-    description: 'Design normalized MySQL tables with REST endpoints and TLS config.',
+    description: 'Upload PDF/Document detailing normalized MySQL tables and REST endpoints.',
     submissions: {
-      'STU-2026-003': { status: 'Submitted', fileName: 'aravindh_tidb_api.zip', submittedAt: '2026-12-21' },
+      'STU-2026-061': { status: 'Approved', fileName: 'it_tidb_api.pdf', fileType: 'application/pdf', submittedAt: '2026-12-21' },
     },
   },
 ];
@@ -326,13 +255,13 @@ export const INITIAL_ASSIGNMENTS = [
 export const INITIAL_LEAVES = [
   {
     id: 'lv-1',
-    studentId: 'STU-2026-011',
-    studentName: 'Dinesh Babuloganathan',
+    studentId: 'STU-2026-149',
+    studentName: 'Shruthi Elangovan',
     department: 'Mechanical Engineering',
     type: 'Medical Leave',
     fromDate: '2026-12-26',
     toDate: '2026-12-28',
-    reason: 'Medical recovery and follow-up consultation in Hosur.',
+    reason: 'Medical recovery and follow-up consultation in Salem.',
     status: 'Pending',
   },
   {
@@ -353,7 +282,7 @@ export const INITIAL_NOTIFICATIONS = [
     id: 'ntf-1',
     category: 'Exam Alert',
     title: 'Dynamic University End-Semester Exam Timetable Released',
-    message: 'Final theory examinations begin January 5, 2027. Download your A4 Hall Ticket in the portal.',
+    message: 'Final theory examinations begin January 5, 2027. Download your Hall Ticket in the portal.',
     date: '2026-12-24',
     read: false,
   },
@@ -361,7 +290,7 @@ export const INITIAL_NOTIFICATIONS = [
     id: 'ntf-2',
     category: 'Attendance Alert',
     title: 'Minimum 75% Attendance Requirement Reminder',
-    message: 'Students below 75% attendance must meet their department advisor before December 30.',
+    message: 'Students below 75% attendance must meet their class teacher before December 30.',
     date: '2026-12-22',
     read: false,
   },
@@ -386,11 +315,11 @@ export const INITIAL_MARKS_BY_STUDENT = Object.fromEntries(
   }),
 );
 
-// 3-Term Payments for All 15 Students based on Hostel / Bus / Home Stay
+// 3-Term Payments for All Students based on Hostel / Bus / Home Stay
 export const INITIAL_PAYMENTS = INITIAL_STUDENTS.flatMap((student, sIdx) => {
   const prof = INITIAL_STUDENT_PROFILES[student.studentId];
-  const livingMode = prof?.living?.livingMode || 'Home with Family';
-  const transportMode = prof?.living?.transportMode || 'Public Bus / MTC';
+  const livingMode = prof?.living?.livingMode || (sIdx % 3 === 0 ? 'Hostel' : 'Home with Family');
+  const transportMode = prof?.living?.transportMode || (sIdx % 3 === 1 ? 'College Bus' : 'Public Bus / MTC');
 
   let category = 'Home Stay';
   let termFee = 30000;

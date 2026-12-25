@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getPool, isDatabaseConfigured } from '../config/db.js';
 import { mapRowToStudent } from '../utils/studentValidation.js';
+import { FACULTY_CLASS_TEACHERS } from '../../../src/data/initialStudents.js';
 
 const router = Router();
 
@@ -32,16 +33,42 @@ router.post('/login', async (req, res, next) => {
           success: true,
           data: {
             role: 'admin',
-            name: 'Trevor Brown',
+            isFaculty: false,
+            department: null,
+            name: 'Albert',
             email: adminEmail,
-            title: 'Academic Registrar',
+            title: 'Principal & Super Admin',
+          },
+        });
+      }
+
+      // Check 7 Tamil Nadu Class Teacher / Faculty Admin Logins
+      const matchedFaculty = FACULTY_CLASS_TEACHERS.find(
+        (f) =>
+          f.email.toLowerCase() === cleanId.toLowerCase() ||
+          f.facultyId.toLowerCase() === cleanId.toLowerCase(),
+      );
+      if (
+        matchedFaculty &&
+        (cleanPassword === 'faculty123' || cleanPassword === adminPass)
+      ) {
+        return res.json({
+          success: true,
+          data: {
+            role: 'admin',
+            isFaculty: true,
+            department: matchedFaculty.department,
+            facultyId: matchedFaculty.facultyId,
+            name: matchedFaculty.name,
+            email: matchedFaculty.email,
+            title: `Class Teacher — ${matchedFaculty.department}`,
           },
         });
       }
 
       return res.status(401).json({
         success: false,
-        message: 'Invalid admin credentials. Demo: admin@edumint.edu / admin123',
+        message: 'Invalid admin/faculty credentials. Demo: admin@edumint.edu / admin123 or faculty email / faculty123',
       });
     }
 

@@ -26,7 +26,7 @@ export default function CoursesSection({
   studentDepartment,
 }) {
   const [deptFilter, setDeptFilter] = useState('All');
-  const [semFilter, setSemFilter] = useState('All');
+  const [semFilter, setSemFilter] = useState('Semester 1');
   const [viewMode, setViewMode] = useState('subjects');
 
   const [code, setCode] = useState('');
@@ -45,14 +45,16 @@ export default function CoursesSection({
   const visibleCourses = useMemo(
     () =>
       courses.filter((c) => {
-        if (!isAdmin && studentDepartment) {
-          return c.department === studentDepartment;
+        if (studentDepartment) {
+          const matchDept = c.department === studentDepartment;
+          const matchSem = semFilter === 'All' || c.semester === semFilter;
+          return matchDept && matchSem;
         }
         const matchDept = deptFilter === 'All' || c.department === deptFilter;
         const matchSem = semFilter === 'All' || c.semester === semFilter;
         return matchDept && matchSem;
       }),
-    [courses, isAdmin, studentDepartment, deptFilter, semFilter],
+    [courses, studentDepartment, deptFilter, semFilter],
   );
 
   const subjectRows = useMemo(() => {
@@ -156,9 +158,9 @@ export default function CoursesSection({
           </div>
 
           <div className="card-actions">
-            {!isAdmin && studentDepartment ? (
+            {studentDepartment ? (
               <span className="status-badge badge-active">
-                {studentDepartment} &bull; 6 Mandatory Courses
+                {studentDepartment} &bull; 6 Courses / Semester
               </span>
             ) : (
               <select

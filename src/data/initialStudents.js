@@ -1,10 +1,11 @@
 export const DEPARTMENTS = [
   'Computer Science',
   'Data Science',
-  'Business Administration',
+  'Information Technology',
   'Electrical Engineering',
   'Mechanical Engineering',
-  'Information Technology',
+  'Business Administration',
+  'Electronics & Communication',
 ];
 
 export const ACADEMIC_YEARS = [
@@ -16,200 +17,139 @@ export const ACADEMIC_YEARS = [
 
 export const STUDENT_STATUSES = ['Active', 'On Leave', 'Graduated'];
 
-export const INITIAL_STUDENTS = [
+export const FACULTY_CLASS_TEACHERS = [
   {
-    id: '1',
-    studentId: 'STU-2026-001',
-    fullName: 'Karthik Subramanian',
-    email: 'karthik.subramanian@edumint.edu',
-    phone: '+91 98401 23456',
+    id: 'fac-1',
+    facultyId: 'FAC-101',
+    name: 'Dr. Senthil Kumar R',
+    email: 'senthil.cse@dynamicuniversity.edu.in',
     department: 'Computer Science',
-    year: '3rd Year',
-    gpa: '9.15',
-    enrollmentDate: '2024-08-12',
-    status: 'Active',
-    address: '14, Besant Avenue, Adyar, Chennai, Tamil Nadu 600020',
+    office: 'Block A - 204',
   },
   {
-    id: '2',
-    studentId: 'STU-2026-002',
-    fullName: 'Divya Bharathi Natarajan',
-    email: 'divya.natarajan@edumint.edu',
-    phone: '+91 98942 56781',
+    id: 'fac-2',
+    facultyId: 'FAC-102',
+    name: 'Prof. Anandhi Natarajan',
+    email: 'anandhi.ds@dynamicuniversity.edu.in',
     department: 'Data Science',
-    year: '4th Year',
-    gpa: '9.42',
-    enrollmentDate: '2023-08-16',
-    status: 'Active',
-    address: '42, Race Course Road, Gopalapuram, Coimbatore, Tamil Nadu 641018',
+    office: 'Block B - 312',
   },
   {
-    id: '3',
-    studentId: 'STU-2026-003',
-    fullName: 'Aravindh Rajasekaran',
-    email: 'aravindh.raj@edumint.edu',
-    phone: '+91 97890 34125',
+    id: 'fac-3',
+    facultyId: 'FAC-103',
+    name: 'Dr. Priya Nair',
+    email: 'priya.it@dynamicuniversity.edu.in',
     department: 'Information Technology',
-    year: '2nd Year',
-    gpa: '8.78',
-    enrollmentDate: '2025-08-11',
-    status: 'Active',
-    address: '78, KK Nagar Main Road, Madurai, Tamil Nadu 625020',
+    office: 'IT Park - 118',
   },
   {
-    id: '4',
-    studentId: 'STU-2026-004',
-    fullName: 'Priyadharshini Venkatesh',
-    email: 'priya.venkatesh@edumint.edu',
-    phone: '+91 94431 67890',
+    id: 'fac-4',
+    facultyId: 'FAC-104',
+    name: 'Prof. Muthukumar V',
+    email: 'muthukumar.ee@dynamicuniversity.edu.in',
     department: 'Electrical Engineering',
-    year: '3rd Year',
-    gpa: '8.65',
-    enrollmentDate: '2024-08-12',
-    status: 'Active',
-    address: '23, Thillai Nagar 5th Cross, Tiruchirappalli, Tamil Nadu 620018',
+    office: 'Block C - 105',
   },
   {
-    id: '5',
-    studentId: 'STU-2026-005',
-    fullName: 'Vigneshwaran Murugesan',
-    email: 'vignesh.murugesan@edumint.edu',
-    phone: '+91 99445 12890',
+    id: 'fac-5',
+    facultyId: 'FAC-105',
+    name: 'Prof. Raghavan T',
+    email: 'raghavan.me@dynamicuniversity.edu.in',
     department: 'Mechanical Engineering',
-    year: '4th Year',
-    gpa: '8.82',
-    enrollmentDate: '2023-08-16',
-    status: 'Graduated',
-    address: '105, Fairlands Main Road, Salem, Tamil Nadu 636016',
+    office: 'Block E - 102',
   },
   {
-    id: '6',
-    studentId: 'STU-2026-006',
-    fullName: 'Keerthana Balasubramanian',
-    email: 'keerthana.bala@edumint.edu',
-    phone: '+91 98421 77432',
-    department: 'Computer Science',
-    year: '1st Year',
-    gpa: '8.72',
-    enrollmentDate: '2026-08-10',
-    status: 'Active',
-    address: '9, Perumalpuram South Street, Palayamkottai, Tirunelveli, Tamil Nadu 627007',
-  },
-  {
-    id: '7',
-    studentId: 'STU-2026-007',
-    fullName: 'Santhosh Kumaravel',
-    email: 'santhosh.k@edumint.edu',
-    phone: '+91 96778 44120',
-    department: 'Data Science',
-    year: '3rd Year',
-    gpa: '9.06',
-    enrollmentDate: '2024-08-12',
-    status: 'Active',
-    address: '56, Perundurai Road, Erode, Tamil Nadu 638011',
-  },
-  {
-    id: '8',
-    studentId: 'STU-2026-008',
-    fullName: 'Nandhini Selvakumar',
-    email: 'nandhini.selva@edumint.edu',
-    phone: '+91 94862 33901',
+    id: 'fac-6',
+    facultyId: 'FAC-106',
+    name: 'Dr. Kavitha Balasubramanian',
+    email: 'kavitha.ba@dynamicuniversity.edu.in',
     department: 'Business Administration',
-    year: '2nd Year',
-    gpa: '8.69',
-    enrollmentDate: '2025-08-11',
-    status: 'Active',
-    address: '31, Gandhi Nagar East, Katpadi, Vellore, Tamil Nadu 632006',
+    office: 'Block D - 209',
   },
   {
-    id: '9',
-    studentId: 'STU-2026-009',
-    fullName: 'Praveen Kumar Senthil',
-    email: 'praveen.senthil@edumint.edu',
-    phone: '+91 98654 21098',
-    department: 'Information Technology',
-    year: '4th Year',
-    gpa: '9.29',
-    enrollmentDate: '2023-08-16',
-    status: 'Active',
-    address: '18, Medical College Road, Thanjavur, Tamil Nadu 613004',
-  },
-  {
-    id: '10',
-    studentId: 'STU-2026-010',
-    fullName: 'Harini Chandrasekar',
-    email: 'harini.c@edumint.edu',
-    phone: '+91 97901 55321',
-    department: 'Computer Science',
-    year: '2nd Year',
-    gpa: '9.55',
-    enrollmentDate: '2025-08-11',
-    status: 'Active',
-    address: '64, Ennaikara Street, Kanchipuram, Tamil Nadu 631501',
-  },
-  {
-    id: '11',
-    studentId: 'STU-2026-011',
-    fullName: 'Dinesh Babuloganathan',
-    email: 'dinesh.babu@edumint.edu',
-    phone: '+91 95002 88741',
-    department: 'Mechanical Engineering',
-    year: '3rd Year',
-    gpa: '7.98',
-    enrollmentDate: '2024-08-12',
-    status: 'On Leave',
-    address: '112, Sipcot Phase II, Hosur, Krishnagiri, Tamil Nadu 635109',
-  },
-  {
-    id: '12',
-    studentId: 'STU-2026-012',
-    fullName: 'Aishwarya Ramasamy',
-    email: 'aishwarya.ram@edumint.edu',
-    phone: '+91 94421 90876',
-    department: 'Electrical Engineering',
-    year: '4th Year',
-    gpa: '8.89',
-    enrollmentDate: '2023-08-16',
-    status: 'Active',
-    address: '27, Vadasery Main Road, Nagercoil, Kanyakumari, Tamil Nadu 629001',
-  },
-  {
-    id: '13',
-    studentId: 'STU-2026-013',
-    fullName: 'Gowtham Krishnamoorthy',
-    email: 'gowtham.k@edumint.edu',
-    phone: '+91 98432 61209',
-    department: 'Data Science',
-    year: '1st Year',
-    gpa: '8.67',
-    enrollmentDate: '2026-08-10',
-    status: 'Active',
-    address: '45, Kovai Road, Karur, Tamil Nadu 639002',
-  },
-  {
-    id: '14',
-    studentId: 'STU-2026-014',
-    fullName: 'Swathi Shanmugam',
-    email: 'swathi.shanmugam@edumint.edu',
-    phone: '+91 99941 72345',
-    department: 'Business Administration',
-    year: '3rd Year',
-    gpa: '9.04',
-    enrollmentDate: '2024-08-12',
-    status: 'Active',
-    address: '88, Nehruji Nagar, Dindigul, Tamil Nadu 624001',
-  },
-  {
-    id: '15',
-    studentId: 'STU-2026-015',
-    fullName: 'Madhan Mohanraj',
-    email: 'madhan.mohan@edumint.edu',
-    phone: '+91 96009 45612',
-    department: 'Information Technology',
-    year: '2nd Year',
-    gpa: '8.76',
-    enrollmentDate: '2025-08-11',
-    status: 'Active',
-    address: '19, Millerpuram 2nd Street, Thoothukudi, Tamil Nadu 628008',
+    id: 'fac-7',
+    facultyId: 'FAC-107',
+    name: 'Dr. Muruganandam S',
+    email: 'murugan.ece@dynamicuniversity.edu.in',
+    department: 'Electronics & Communication',
+    office: 'Block F - 201',
   },
 ];
+
+// 30 distinct Indian / Tamil Nadu given names × 7 distinct surname sets = 210 unique student names
+const FIRST_NAMES_POOL = [
+  'Karthik', 'Divya', 'Aravindh', 'Priyadharshini', 'Vigneshwaran',
+  'Keerthana', 'Santhosh', 'Nandhini', 'Praveen', 'Harini',
+  'Dinesh', 'Aishwarya', 'Gowtham', 'Swathi', 'Madhan',
+  'Surya', 'Pavithra', 'Naveen', 'Deepika', 'Bharath',
+  'Janani', 'Ashwin', 'Monisha', 'Sathish', 'Lavanya',
+  'Kishore', 'Ramya', 'Vasanth', 'Shruthi', 'Lokesh',
+];
+
+const SURNAMES_BY_DEPT = [
+  ['Subramanian', 'Sundaram', 'Kandasamy', 'Palanisamy', 'Srinivasan', 'Rangarajan'],
+  ['Natarajan', 'Krishnamoorthy', 'Manickam', 'Thirumalai', 'Velayutham', 'Govindaraj'],
+  ['Rajasekaran', 'Senthilnathan', 'Mohanraj', 'Arumugam', 'Gunasekaran', 'Panneerselvam'],
+  ['Venkatesh', 'Ramasamy', 'Chidambaram', 'Thangaraj', 'Paramasivam', 'Nagarajan'],
+  ['Murugesan', 'Babuloganathan', 'Selvaraj', 'Periyasamy', 'Kaliyaperumal', 'Dharmaraj'],
+  ['Balasubramanian', 'Selvakumar', 'Shanmugam', 'Anbazhagan', 'Elangovan', 'Marimuthu'],
+  ['Chandrasekar', 'Kuppusamy', 'Sivakumar', 'Ponnusamy', 'Veerappan', 'Rajendran'],
+];
+
+const TN_CITIES = [
+  { street: 'Besant Avenue, Adyar', city: 'Chennai', pin: '600020' },
+  { street: 'Race Course Road, Gopalapuram', city: 'Coimbatore', pin: '641018' },
+  { street: 'KK Nagar Main Road', city: 'Madurai', pin: '625020' },
+  { street: 'Thillai Nagar 5th Cross', city: 'Tiruchirappalli', pin: '620018' },
+  { street: 'Fairlands Main Road', city: 'Salem', pin: '636016' },
+  { street: 'Perumalpuram, Palayamkottai', city: 'Tirunelveli', pin: '627007' },
+  { street: 'Perundurai Road', city: 'Erode', pin: '638011' },
+  { street: 'Gandhi Nagar East, Katpadi', city: 'Vellore', pin: '632006' },
+  { street: 'Medical College Road', city: 'Thanjavur', pin: '613004' },
+  { street: 'Ennaikara Street', city: 'Kanchipuram', pin: '631501' },
+  { street: 'Sipcot Phase II, Hosur', city: 'Krishnagiri', pin: '635109' },
+  { street: 'Vadasery Main Road, Nagercoil', city: 'Kanyakumari', pin: '629001' },
+  { street: 'Kovai Main Road', city: 'Karur', pin: '639002' },
+  { street: 'Nehruji Nagar', city: 'Dindigul', pin: '624001' },
+  { street: 'Millerpuram 2nd Street', city: 'Thoothukudi', pin: '628008' },
+];
+
+function build210Students() {
+  const list = [];
+  let seq = 1;
+  DEPARTMENTS.forEach((dept, deptIdx) => {
+    const surnames = SURNAMES_BY_DEPT[deptIdx];
+    for (let i = 0; i < 30; i += 1) {
+      const first = FIRST_NAMES_POOL[i];
+      const last = surnames[i % surnames.length];
+      const fullName = `${first} ${last}`;
+      const numStr = String(seq).padStart(3, '0');
+      const studentId = `STU-2026-${numStr}`;
+      const email = `${first.toLowerCase()}.${last.toLowerCase()}${deptIdx + 1}@edumint.edu`;
+      const phone = `+91 ${94000 + seq * 19} ${String(10000 + seq * 137).slice(0, 5)}`;
+      const loc = TN_CITIES[(seq - 1) % TN_CITIES.length];
+      const doorNo = 10 + seq;
+      const year = ACADEMIC_YEARS[(i + deptIdx) % ACADEMIC_YEARS.length];
+      const gpa = (7.8 + ((seq * 7) % 20) * 0.1).toFixed(2);
+      const status = i === 28 ? 'On Leave' : i === 29 ? 'Graduated' : 'Active';
+
+      list.push({
+        id: String(seq),
+        studentId,
+        fullName,
+        email,
+        phone,
+        department: dept,
+        year,
+        gpa,
+        enrollmentDate: year === '1st Year' ? '2026-08-10' : year === '2nd Year' ? '2025-08-11' : year === '3rd Year' ? '2024-08-12' : '2023-08-16',
+        status,
+        address: `${doorNo}, ${loc.street}, ${loc.city}, Tamil Nadu ${loc.pin}`,
+      });
+      seq += 1;
+    }
+  });
+  return list;
+}
+
+export const INITIAL_STUDENTS = build210Students();

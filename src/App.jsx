@@ -60,31 +60,31 @@ export default function App() {
   const [apiError, setApiError] = useState('');
 
   const [facultyList, setFacultyList] = useState(() =>
-    loadStoredCollection('edumint_faculty_v3', INITIAL_FACULTY),
+    loadStoredCollection('edumint_faculty_v4', INITIAL_FACULTY),
   );
   const [courses, setCourses] = useState(() =>
-    loadStoredCollection('edumint_courses_v3', INITIAL_COURSES),
+    loadStoredCollection('edumint_courses_v4', INITIAL_COURSES),
   );
   const [timetable, setTimetable] = useState(() =>
-    loadStoredCollection('edumint_timetable_v3', INITIAL_TIMETABLE),
+    loadStoredCollection('edumint_timetable_v4', INITIAL_TIMETABLE),
   );
   const [attendanceByDate, setAttendanceByDate] = useState(() =>
     loadStoredCollection('edumint_attendance_v1', {}),
   );
   const [marksByStudent, setMarksByStudent] = useState(() =>
-    loadStoredCollection('edumint_marks_v2', INITIAL_MARKS_BY_STUDENT),
+    loadStoredCollection('edumint_marks_v4', INITIAL_MARKS_BY_STUDENT),
   );
   const [assignments, setAssignments] = useState(() =>
-    loadStoredCollection('edumint_assignments_v2', INITIAL_ASSIGNMENTS),
+    loadStoredCollection('edumint_assignments_v4', INITIAL_ASSIGNMENTS),
   );
   const [leaves, setLeaves] = useState(() =>
-    loadStoredCollection('edumint_leaves_v2', INITIAL_LEAVES),
+    loadStoredCollection('edumint_leaves_v4', INITIAL_LEAVES),
   );
   const [notifications, setNotifications] = useState(() =>
     loadStoredCollection('edumint_notifications_v2', INITIAL_NOTIFICATIONS),
   );
   const [payments, setPayments] = useState(() =>
-    loadStoredCollection('edumint_payments_v2', INITIAL_PAYMENTS),
+    loadStoredCollection('edumint_payments_v4', INITIAL_PAYMENTS),
   );
 
   const [activeTab, setActiveTab] = useState('overview');
@@ -107,7 +107,47 @@ export default function App() {
   const formColumnRef = useRef(null);
 
   const isAdmin = currentUser?.role === 'admin';
+  const facultyDept = currentUser?.isFaculty ? currentUser.department : null;
   const currentStudentId = currentUser?.student?.studentId || currentUser?.studentId || null;
+
+  const scopedStudents = useMemo(
+    () => (facultyDept ? students.filter((s) => s.department === facultyDept) : students),
+    [students, facultyDept],
+  );
+  const scopedFacultyList = useMemo(
+    () =>
+      facultyDept
+        ? facultyList.filter((f) => f.department === facultyDept)
+        : !isAdmin && currentUser?.student?.department
+          ? facultyList.filter((f) => f.department === currentUser.student.department)
+          : facultyList,
+    [facultyList, facultyDept, isAdmin, currentUser],
+  );
+  const scopedCourses = useMemo(
+    () => (facultyDept ? courses.filter((c) => c.department === facultyDept) : courses),
+    [courses, facultyDept],
+  );
+  const scopedTimetable = useMemo(
+    () => (facultyDept ? timetable.filter((t) => t.department === facultyDept) : timetable),
+    [timetable, facultyDept],
+  );
+  const scopedPayments = useMemo(
+    () => (facultyDept ? payments.filter((p) => p.programName === facultyDept) : payments),
+    [payments, facultyDept],
+  );
+  const scopedLeaves = useMemo(
+    () => (facultyDept ? leaves.filter((l) => l.department === facultyDept) : leaves),
+    [leaves, facultyDept],
+  );
+  const scopedAssignments = useMemo(
+    () =>
+      facultyDept
+        ? assignments.filter((a) => a.department === facultyDept)
+        : !isAdmin && currentUser?.student?.department
+          ? assignments.filter((a) => a.department === currentUser.student.department)
+          : assignments,
+    [assignments, facultyDept, isAdmin, currentUser],
+  );
   const currentStudentProfile = useMemo(
     () =>
       currentUser?.student
@@ -250,7 +290,7 @@ export default function App() {
 
   const filteredStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return students.filter((student) => {
+    return scopedStudents.filter((student) => {
       const matchesDept =
         selectedDepartment === 'All' || student.department === selectedDepartment;
       const matchesStatus =
@@ -264,7 +304,7 @@ export default function App() {
 
       return matchesDept && matchesStatus && matchesQuery;
     });
-  }, [students, searchQuery, selectedDepartment, selectedStatus]);
+  }, [scopedStudents, searchQuery, selectedDepartment, selectedStatus]);
 
   const unreadNotifications = useMemo(
     () => notifications.filter((n) => !n.read).length,
@@ -405,7 +445,11 @@ export default function App() {
     saveStoredCollection('edumint_assignments_v2', next);
   };
 
-  const handleSubmitAssignment = (assignmentId, stuId, fileName) => {
+  const handleSubmitAssignment = (assignmentId, stuId, payload) => {
+    const fileObj =
+      typeof payload === 'string'
+        ? { fileName: payload, fileType: 'application/pdf', dataUrl: '' }
+        : payload;
     const next = assignments.map((asg) => {
       if (asg.id !== assignmentId) return asg;
       return {
@@ -413,16 +457,39 @@ export default function App() {
         submissions: {
           ...(asg.submissions || {}),
           [stuId]: {
-            status: 'Submitted',
-            fileName,
+            status: 'Pending Review',
+            fileName: fileObj.fileName,
+            fileType: fileObj.fileType || '',
+            dataUrl: fileObj.dataUrl || '',
             submittedAt: new Date().toISOString().split('T')[0],
           },
         },
       };
     });
     setAssignments(next);
-    saveStoredCollection('edumint_assignments_v2', next);
-    setToastMessage('Assignment submitted successfully.');
+    saveStoredCollection('edumint_assignments_v4', next);
+    setToastMessage('Assignment uploaded for faculty review.');
+  };
+
+  const handleReviewAssignment = (assignmentId, stuId, nextStatus) => {
+    const next = assignments.map((asg) => {
+      if (asg.id !== assignmentId) return asg;
+      const existing = asg.submissions?.[stuId];
+      if (!existing) return asg;
+      return {
+        ...asg,
+        submissions: {
+          ...(asg.submissions || {}),
+          [stuId]: {
+            ...existing,
+            status: nextStatus,
+          },
+        },
+      };
+    });
+    setAssignments(next);
+    saveStoredCollection('edumint_assignments_v4', next);
+    setToastMessage(`Marked ${stuId} submission as ${nextStatus}.`);
   };
 
   const handleCreateLeave = (leaveItem) => {
@@ -492,7 +559,7 @@ export default function App() {
       <Navbar
         activeTab={activeTab}
         onTabChange={handleNavigate}
-        totalStudents={students.length}
+        totalStudents={scopedStudents.length}
         unreadNotifications={unreadNotifications}
         currentUser={currentUser}
         profileAvatar={profileAvatar}
@@ -536,11 +603,11 @@ export default function App() {
 
         {activeTab === 'overview' && (
           <OverviewSection
-            students={students}
-            facultyCount={facultyList.length}
-            coursesCount={courses.length}
-            timetable={timetable}
-            assignments={assignments}
+            students={scopedStudents}
+            facultyCount={scopedFacultyList.length}
+            coursesCount={scopedCourses.length}
+            timetable={scopedTimetable}
+            assignments={scopedAssignments}
             unreadNotifications={unreadNotifications}
             currentUser={currentUser}
             studentProfile={currentStudentProfile}
@@ -680,7 +747,7 @@ export default function App() {
 
         {activeTab === 'idcards' && (
           <IdCardsSection
-            students={students}
+            students={scopedStudents}
             isAdmin={isAdmin}
             currentStudentId={currentStudentId}
           />
@@ -688,8 +755,8 @@ export default function App() {
 
         {activeTab === 'payments' && (
           <PaymentsSection
-            students={students}
-            payments={payments}
+            students={scopedStudents}
+            payments={scopedPayments}
             onAddPayment={handleAddPayment}
             isAdmin={isAdmin}
             currentUser={currentUser}
@@ -698,27 +765,27 @@ export default function App() {
 
         {activeTab === 'faculty' && (
           <FacultySection
-            facultyList={facultyList}
+            facultyList={scopedFacultyList}
             onAddFaculty={handleAddFaculty}
             onDeleteFaculty={handleDeleteFaculty}
-            isAdmin={isAdmin}
+            isAdmin={isAdmin && !facultyDept}
           />
         )}
 
         {activeTab === 'courses' && (
           <CoursesSection
-            courses={courses}
-            facultyList={facultyList}
+            courses={scopedCourses}
+            facultyList={scopedFacultyList}
             onAddCourse={handleAddCourse}
             onDeleteCourse={handleDeleteCourse}
             isAdmin={isAdmin}
-            studentDepartment={currentUser?.student?.department}
+            studentDepartment={currentUser?.student?.department || facultyDept}
           />
         )}
 
         {activeTab === 'attendance' && (
           <AttendanceSection
-            students={students}
+            students={scopedStudents}
             attendanceByDate={attendanceByDate}
             onSetStatus={handleSetAttendanceStatus}
             onMarkAllPresent={handleMarkAllPresent}
@@ -730,7 +797,7 @@ export default function App() {
         {activeTab === 'marks' && (
           <MarksSection
             key={marksheetStudentId || 'marks-default'}
-            students={students}
+            students={scopedStudents}
             marksByStudent={marksByStudent}
             onSaveMarks={handleSaveMarks}
             isAdmin={isAdmin}
@@ -741,23 +808,24 @@ export default function App() {
 
         {activeTab === 'timetable' && (
           <TimetableSection
-            timetable={timetable}
-            facultyList={facultyList}
+            timetable={scopedTimetable}
+            facultyList={scopedFacultyList}
             onAddSlot={handleAddTimetableSlot}
             onDeleteSlot={handleDeleteTimetableSlot}
             isAdmin={isAdmin}
-            studentDepartment={currentUser?.student?.department}
+            studentDepartment={currentUser?.student?.department || facultyDept}
           />
         )}
 
         {activeTab === 'assignments' && (
           <AssignmentsSection
-            assignments={assignments}
-            students={students}
-            facultyList={facultyList}
+            assignments={scopedAssignments}
+            students={scopedStudents}
+            facultyList={scopedFacultyList}
             onCreateAssignment={handleCreateAssignment}
             onDeleteAssignment={handleDeleteAssignment}
             onSubmitAssignment={handleSubmitAssignment}
+            onReviewAssignment={handleReviewAssignment}
             isAdmin={isAdmin}
             currentStudentId={currentStudentId}
           />
@@ -765,7 +833,7 @@ export default function App() {
 
         {activeTab === 'leave' && (
           <LeaveSection
-            leaves={leaves}
+            leaves={scopedLeaves}
             onCreateLeave={handleCreateLeave}
             onUpdateLeaveStatus={handleUpdateLeaveStatus}
             isAdmin={isAdmin}
@@ -786,7 +854,7 @@ export default function App() {
 
         {activeTab === 'reports' && isAdmin && (
           <ReportsSection
-            students={students}
+            students={scopedStudents}
             studentProfiles={studentProfiles}
             attendanceByDate={attendanceByDate}
             marksByStudent={marksByStudent}

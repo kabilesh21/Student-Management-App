@@ -410,7 +410,7 @@ export default function PaymentsSection({
                 onClick={handleDownloadPaymentsCsv}
               >
                 <Download size={13} />
-                <span>All CSV</span>
+                <span>CSV</span>
               </button>
               <button
                 type="button"
@@ -419,7 +419,7 @@ export default function PaymentsSection({
                 onClick={handleDownloadAllPaymentsPdf}
               >
                 <Printer size={13} />
-                <span>All PDF</span>
+                <span>PDF</span>
               </button>
             </div>
           </div>
