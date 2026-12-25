@@ -76,14 +76,11 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
   );
   const [isSignUp, setIsSignUp] = useState(false);
 
-  // Sign In state
+  // Sign In state (default to one Class Teacher instead of Super Admin)
   const [role, setRole] = useState('admin');
-  const [identifier, setIdentifier] = useState('admin@edumint.edu');
-  const [password, setPassword] = useState('admin123');
+  const [identifier, setIdentifier] = useState(FACULTY_CLASS_TEACHERS[0].email);
+  const [password, setPassword] = useState('faculty123');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedFacultyEmail, setSelectedFacultyEmail] = useState(
-    FACULTY_CLASS_TEACHERS[0].email,
-  );
 
   // Create Account (Minimal Mobile / Student Sign-Up) state
   const [regId, setRegId] = useState('');
@@ -140,10 +137,10 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
     setRole(nextRole);
     setError('');
     if (nextRole === 'admin') {
-      setIdentifier('admin@edumint.edu');
-      setPassword('admin123');
+      setIdentifier(FACULTY_CLASS_TEACHERS[0].email);
+      setPassword('faculty123');
     } else {
-      setIdentifier(sampleStudent?.email || 'karthik.subramanian@edumint.edu');
+      setIdentifier(sampleStudent?.email || 'karthik.subramanian1@edumint.edu');
       setPassword('student123');
     }
   };
@@ -657,49 +654,19 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
                     performLogin(
                       role,
                       role === 'admin'
-                        ? 'admin@edumint.edu'
+                        ? FACULTY_CLASS_TEACHERS[0].email
                         : sampleStudent?.email || 'karthik.subramanian1@edumint.edu',
-                      role === 'admin' ? 'admin123' : 'student123',
+                      role === 'admin' ? 'faculty123' : 'student123',
                     )
                   }
                 >
                   <KeyRound size={15} />
                   <span>
                     {role === 'admin'
-                      ? 'Sign in with Demo Admin'
+                      ? 'Sign in with Demo Faculty'
                       : 'Sign in with Demo Student'}
                   </span>
                 </button>
-
-                {role === 'admin' && (
-                  <div className="form-field" style={{ marginTop: 6 }}>
-                    <label htmlFor="facultyQuickSelect">Or Quick Login as Class Teacher (7 Depts)</label>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <select
-                        id="facultyQuickSelect"
-                        value={selectedFacultyEmail}
-                        onChange={(e) => setSelectedFacultyEmail(e.target.value)}
-                      >
-                        {FACULTY_CLASS_TEACHERS.map((fac) => (
-                          <option key={fac.id} value={fac.email}>
-                            {fac.name} ({fac.department})
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        className="btn-soft-pill"
-                        style={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}
-                        disabled={isLoading}
-                        onClick={() =>
-                          performLogin('admin', selectedFacultyEmail, 'faculty123')
-                        }
-                      >
-                        Go
-                      </button>
-                    </div>
-                  </div>
-                )}
               </form>
 
               <p className="orio-mobile-switch">
