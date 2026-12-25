@@ -58,7 +58,7 @@ export default function Navbar({
     { id: 'assignments', label: 'Assignments', Icon: FileText },
     { id: 'leave', label: 'Leave', Icon: Clock },
     { id: 'notifications', label: 'Notifications', Icon: Bell },
-    { id: 'reports', label: 'Reports', Icon: BarChart3 },
+    ...(isAdmin ? [{ id: 'reports', label: 'Reports', Icon: BarChart3 }] : []),
   ];
 
   const displayName = currentUser?.name || 'Trevor Brown';

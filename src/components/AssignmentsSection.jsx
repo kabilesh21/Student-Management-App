@@ -1,12 +1,15 @@
-import { useState } from 'react';
-import { Calendar, CheckCircle2, FileUp, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Calendar, CheckCircle2, Download, FileUp, Plus, Printer, Trash2 } from 'lucide-react';
 import { DEPARTMENTS } from '../data/initialStudents';
+import { printA4Document } from '../utils/a4PrintUtils';
+import { downloadCsvFile } from '../utils/exportUtils';
 
 /**
  * Assignment Management: upload assignments, track deadlines, and submission status.
  */
 export default function AssignmentsSection({
   assignments,
+  students = [],
   facultyList,
   onCreateAssignment,
   onDeleteAssignment,
@@ -21,6 +24,35 @@ export default function AssignmentsSection({
   const [faculty, setFaculty] = useState(facultyList[0]?.name || 'Dr. Eleanor Vance');
   const [description, setDescription] = useState('');
   const [fileDrafts, setFileDrafts] = useState({});
+
+  const studentNameMap = useMemo(() => {
+    const map = {};
+    for (const s of students) {
+      map[s.studentId] = s.fullName;
+    }
+    return map;
+  }, [students]);
+
+  const buildSubmissionRows = (targetAssignments) => {
+    const rows = [];
+    for (const asg of targetAssignments) {
+      const entries = Object.entries(asg.submissions || {}).filter(
+        ([, v]) => v.status === 'Submitted' || v.status === 'Graded',
+      );
+      for (const [stuId, info] of entries) {
+        rows.push([
+          asg.title,
+          asg.subject,
+          stuId,
+          studentNameMap[stuId] || 'Registered Student',
+          info.fileName || '-',
+          info.submittedAt || '-',
+          info.status,
+        ]);
+      }
+    }
+    return rows;
+  };
 
   const handleCreate = (e) => {
     e.preventDefault();
@@ -194,6 +226,66 @@ export default function AssignmentsSection({
                       <span className="meta-label">Submissions</span>
                       <strong className="meta-value">{submittedCount} Received</strong>
                     </div>
+                    <div className="card-actions" style={{ marginBottom: 6 }}>
+                      <button
+                        type="button"
+                        className="btn-card-pill"
+                        onClick={() => {
+                          const rows = buildSubmissionRows([asg]);
+                          downloadCsvFile(
+                            `${asg.id}_submissions.csv`,
+                            [
+                              'Assignment',
+                              'Subject',
+                              'Roll Number',
+                              'Student Name',
+                              'Submitted File',
+                              'Submitted Date',
+                              'Status',
+                            ],
+                            rows,
+                          );
+                        }}
+                      >
+                        <Download size={12} />
+                        <span>CSV</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-card-pill"
+                        onClick={() => {
+                          const rows = buildSubmissionRows([asg]);
+                          printA4Document({
+                            docTitle: 'Assignment Submission Report',
+                            docSubtitle: `${asg.title} (${asg.subject} • ${asg.department})`,
+                            badgeText: `${submittedCount} Submitted`,
+                            fields: [
+                              ['Assignment Title', asg.title],
+                              ['Subject', asg.subject],
+                              ['Department', asg.department],
+                              ['Faculty', asg.faculty],
+                              ['Deadline', asg.deadline],
+                              ['Total Submitted', `${submittedCount} Student(s)`],
+                            ],
+                            tableHeaders: [
+                              'Roll Number',
+                              'Student Name',
+                              'Submitted File',
+                              'Date',
+                              'Status',
+                            ],
+                            tableRows:
+                              rows.length > 0
+                                ? rows.map((r) => [r[2], r[3], r[4], r[5], r[6]])
+                                : [['-', 'No submissions received yet', '-', '-', 'Pending']],
+                            summaryText: `Dynamic University Assignment Registry — ${submittedCount} submission(s) recorded.`,
+                          });
+                        }}
+                      >
+                        <Printer size={12} />
+                        <span>PDF</span>
+                      </button>
+                    </div>
                     <div className="tag-group">
                       {submissionEntries.length === 0 ? (
                         <span className="meta-label">No submissions yet</span>
@@ -207,7 +299,7 @@ export default function AssignmentsSection({
                                 : 'badge-active'
                             }`}
                           >
-                            {stuId}: {info.status}
+                            {stuId} ({studentNameMap[stuId] || 'Student'}): {info.status}
                           </span>
                         ))
                       )}

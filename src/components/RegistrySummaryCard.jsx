@@ -73,81 +73,9 @@ export default function RegistrySummaryCard({ students, onOpenOverview }) {
           <div className="snapshot-stat">
             <Award size={15} className="mint-icon" />
             <span>
-              <strong>{avgGpa}</strong> Avg GPA
+              <strong>{avgGpa}</strong> Avg CGPA
             </span>
           </div>
-        </div>
-
-        <div className="mint-illustration" aria-hidden="true">
-          <svg
-            viewBox="0 0 220 110"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="mint-card-svg"
-          >
-            <rect
-              x="54"
-              y="22"
-              width="124"
-              height="74"
-              rx="14"
-              transform="rotate(8 54 22)"
-              fill="#93C5FD"
-              fillOpacity="0.65"
-            />
-            <rect
-              x="34"
-              y="16"
-              width="128"
-              height="76"
-              rx="14"
-              transform="rotate(-7 34 16)"
-              fill="url(#mintGrad)"
-            />
-            <rect
-              x="46"
-              y="32"
-              width="24"
-              height="18"
-              rx="4"
-              transform="rotate(-7 46 32)"
-              fill="#FBBF24"
-            />
-            <rect
-              x="49"
-              y="62"
-              width="52"
-              height="7"
-              rx="3.5"
-              transform="rotate(-7 49 62)"
-              fill="white"
-              fillOpacity="0.85"
-            />
-            <rect
-              x="108"
-              y="55"
-              width="28"
-              height="7"
-              rx="3.5"
-              transform="rotate(-7 108 55)"
-              fill="white"
-              fillOpacity="0.55"
-            />
-            <circle cx="144" cy="30" r="10" fill="white" fillOpacity="0.3" />
-            <defs>
-              <linearGradient
-                id="mintGrad"
-                x1="34"
-                y1="16"
-                x2="162"
-                y2="92"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#2563EB" />
-                <stop offset="1" stopColor="#60A5FA" />
-              </linearGradient>
-            </defs>
-          </svg>
         </div>
       </div>
     </aside>

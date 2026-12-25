@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Clock, MapPin, Plus, Trash2, Users } from 'lucide-react';
+import { Calendar, Clock, Download, MapPin, Plus, Printer, Trash2, Users } from 'lucide-react';
 import { DEPARTMENTS } from '../data/initialStudents';
+import { printA4Document } from '../utils/a4PrintUtils';
+import { downloadCsvFile } from '../utils/exportUtils';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
@@ -131,6 +133,60 @@ export default function TimetableSection({
               </div>
             </>
           )}
+
+          <div className="card-actions">
+            <button
+              type="button"
+              className="btn-card-pill"
+              disabled={visibleSlots.length === 0}
+              onClick={() =>
+                downloadCsvFile(
+                  'timetable_schedule.csv',
+                  ['Day', 'Period', 'Time Slot', 'Department', 'Subject', 'Faculty', 'Room'],
+                  visibleSlots.map((s) => [
+                    s.day,
+                    s.period || 'Period',
+                    s.slot,
+                    s.department,
+                    s.subject,
+                    s.faculty,
+                    s.room,
+                  ]),
+                )
+              }
+            >
+              <Download size={13} />
+              <span>Download CSV</span>
+            </button>
+            <button
+              type="button"
+              className="btn-mint-primary btn-sm"
+              disabled={visibleSlots.length === 0}
+              onClick={() =>
+                printA4Document({
+                  docTitle: 'Academic Class Timetable',
+                  docSubtitle:
+                    !isAdmin && studentDepartment
+                      ? `${studentDepartment} — Weekly 7-Period Schedule`
+                      : `Weekly Timetable (${visibleSlots.length} Periods)`,
+                  badgeText: !isAdmin && studentDepartment ? studentDepartment : 'All Schedules',
+                  tableHeaders: ['Day', 'Period', 'Time Slot', 'Subject', 'Faculty', 'Room'],
+                  tableRows: visibleSlots.map((s) => [
+                    s.day,
+                    s.period || 'Period',
+                    s.slot,
+                    s.subject,
+                    s.faculty,
+                    s.room,
+                  ]),
+                  summaryText: 'Dynamic University Academic Timetable (Includes Morning Break & Lunch Break).',
+                })
+              }
+            >
+              <Printer size={13} />
+              <span>Download PDF</span>
+            </button>
+          </div>
         </div>
       </div>
 

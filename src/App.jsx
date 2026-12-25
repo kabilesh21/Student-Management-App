@@ -753,6 +753,7 @@ export default function App() {
         {activeTab === 'assignments' && (
           <AssignmentsSection
             assignments={assignments}
+            students={students}
             facultyList={facultyList}
             onCreateAssignment={handleCreateAssignment}
             onDeleteAssignment={handleDeleteAssignment}
@@ -783,7 +784,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'reports' && (
+        {activeTab === 'reports' && isAdmin && (
           <ReportsSection
             students={students}
             attendanceByDate={attendanceByDate}

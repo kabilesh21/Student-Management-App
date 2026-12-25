@@ -1,8 +1,18 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Check, FileText, Plus, X } from 'lucide-react';
+import { Calendar, Check, Download, FileText, Plus, Printer, X } from 'lucide-react';
 import { DEPARTMENTS } from '../data/initialStudents';
+import { printA4Document } from '../utils/a4PrintUtils';
+import { downloadCsvFile } from '../utils/exportUtils';
 
 const LEAVE_TYPES = ['Medical Leave', 'Academic Event', 'Personal Leave', 'Emergency'];
+
+function calculateLeaveDays(fromDate, toDate) {
+  const start = new Date(fromDate);
+  const end = new Date(toDate);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 1;
+  const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+  return Math.max(1, diff);
+}
 
 /**
  * Leave Management: student leave requests and faculty/admin approval workflow.
@@ -176,19 +186,92 @@ export default function LeaveSection({
                   : 'Track status of your leave applications'}
               </p>
             </div>
-            <div className="status-pills">
-              {['All', 'Pending', 'Approved', 'Rejected'].map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  className={`status-filter-pill ${
-                    statusFilter === st ? 'is-selected' : ''
-                  }`}
-                  onClick={() => setStatusFilter(st)}
-                >
-                  {st}
-                </button>
-              ))}
+            <div className="card-actions" style={{ flexWrap: 'wrap' }}>
+              <div className="status-pills">
+                {['All', 'Pending', 'Approved', 'Rejected'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`status-filter-pill ${
+                      statusFilter === st ? 'is-selected' : ''
+                    }`}
+                    onClick={() => setStatusFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+              {isAdmin && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-card-pill"
+                    disabled={visibleLeaves.length === 0}
+                    onClick={() =>
+                      downloadCsvFile(
+                        `leave_report_${statusFilter.toLowerCase()}.csv`,
+                        [
+                          'Reg. Number',
+                          'Student Name',
+                          'Department',
+                          'Leave Type',
+                          'From Date',
+                          'To Date',
+                          'Days',
+                          'Reason for Leave',
+                          'Approval Status',
+                        ],
+                        visibleLeaves.map((lv) => [
+                          lv.studentId,
+                          lv.studentName,
+                          lv.department,
+                          lv.type,
+                          lv.fromDate,
+                          lv.toDate,
+                          calculateLeaveDays(lv.fromDate, lv.toDate),
+                          lv.reason,
+                          lv.status,
+                        ]),
+                      )
+                    }
+                  >
+                    <Download size={13} />
+                    <span>Download CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-mint-primary btn-sm"
+                    disabled={visibleLeaves.length === 0}
+                    onClick={() =>
+                      printA4Document({
+                        docTitle: 'Student Leave Applications Report',
+                        docSubtitle: `Filter: ${statusFilter} • Total Records: ${visibleLeaves.length}`,
+                        badgeText: `${statusFilter} Leaves`,
+                        tableHeaders: [
+                          'Reg. No.',
+                          'Student Name',
+                          'Reason for Leave',
+                          'Duration',
+                          'Days',
+                          'Status',
+                        ],
+                        tableRows: visibleLeaves.map((lv) => [
+                          lv.studentId,
+                          lv.studentName,
+                          `${lv.type}: ${lv.reason}`,
+                          `${lv.fromDate} to ${lv.toDate}`,
+                          `${calculateLeaveDays(lv.fromDate, lv.toDate)} day(s)`,
+                          lv.status,
+                        ]),
+                        summaryText: `Dynamic University Leave Registry (${statusFilter}) — ${visibleLeaves.length} application(s).`,
+                      })
+                    }
+                  >
+                    <Printer size={13} />
+                    <span>Download PDF</span>
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
