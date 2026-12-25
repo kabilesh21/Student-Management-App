@@ -165,11 +165,16 @@ router.post('/signup', async (req, res, next) => {
 
     const today = new Date().toISOString().split('T')[0];
 
-    const [insertResult] = await pool.query(
+    const [[{ nextId }]] = await pool.query(
+      'SELECT COALESCE(MAX(id), 0) + 1 AS nextId FROM students',
+    );
+
+    await pool.query(
       `INSERT INTO students
-       (student_id, full_name, email, phone, department, academic_year, gpa, enrollment_date, status, address, password)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, student_id, full_name, email, phone, department, academic_year, gpa, enrollment_date, status, address, password)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        nextId,
         cleanId,
         derivedName,
         cleanEmail,
@@ -185,7 +190,7 @@ router.post('/signup', async (req, res, next) => {
     );
 
     const [rows] = await pool.query('SELECT * FROM students WHERE id = ?', [
-      insertResult.insertId,
+      nextId,
     ]);
     const student = mapRowToStudent(rows[0]);
 

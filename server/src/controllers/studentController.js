@@ -57,11 +57,16 @@ export async function registerStudent(req, res, next) {
       });
     }
 
-    const [result] = await pool.query(
+    const [[{ nextId }]] = await pool.query(
+      'SELECT COALESCE(MAX(id), 0) + 1 AS nextId FROM students',
+    );
+
+    await pool.query(
       `INSERT INTO students
-       (student_id, full_name, email, phone, department, academic_year, gpa, enrollment_date, status, address)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, student_id, full_name, email, phone, department, academic_year, gpa, enrollment_date, status, address)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        nextId,
         data.studentId,
         data.fullName,
         data.email,
@@ -75,7 +80,7 @@ export async function registerStudent(req, res, next) {
       ],
     );
 
-    const created = await findStudentRow(pool, result.insertId);
+    const created = await findStudentRow(pool, nextId);
     return res.status(201).json({
       success: true,
       message: 'Student registered successfully.',

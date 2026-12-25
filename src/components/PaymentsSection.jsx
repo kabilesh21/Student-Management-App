@@ -1,21 +1,26 @@
 import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
-  DollarSign,
   Download,
   GraduationCap,
+  IndianRupee,
   Plus,
   Printer,
   Receipt,
   X,
 } from 'lucide-react';
-import { downloadCsvFile } from '../utils/exportUtils';
 import { printA4Document } from '../utils/a4PrintUtils';
+import { downloadCsvFile } from '../utils/exportUtils';
 
-const FEE_TYPES = ['Tuition Fee', 'Monthly Fee', 'Exam Fee', 'Lab & Library Fee'];
+const TERMS = ['Term 1', 'Term 2', 'Term 3'];
+const FEE_CATEGORIES = [
+  { label: 'Hostel User', fee: '48000', desc: 'Tuition + Hostel & Mess Fee' },
+  { label: 'Bus User', fee: '38500', desc: 'Tuition + College Bus Fee' },
+  { label: 'Home Stay', fee: '30000', desc: 'Tuition Fee (Home Stay)' },
+];
 
 /**
- * Student Fee & Payment Receipts module with Printable Money Receipt modal.
+ * Student Fee & Payment Receipts module with All-Student & Individual A4 PDF / CSV Downloads.
  */
 export default function PaymentsSection({
   students,
@@ -25,21 +30,29 @@ export default function PaymentsSection({
   currentUser,
 }) {
   const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [termFilter, setTermFilter] = useState('All');
+
   const [studentId, setStudentId] = useState(students[0]?.studentId || 'STU-2026-001');
-  const [feeType, setFeeType] = useState(FEE_TYPES[0]);
-  const [totalFee, setTotalFee] = useState('1200');
-  const [paidAmount, setPaidAmount] = useState('1200');
+  const [term, setTerm] = useState(TERMS[0]);
+  const [category, setCategory] = useState(FEE_CATEGORIES[0].label);
+  const [totalFee, setTotalFee] = useState(FEE_CATEGORIES[0].fee);
+  const [paidAmount, setPaidAmount] = useState(FEE_CATEGORIES[0].fee);
   const [month, setMonth] = useState('December');
   const [year, setYear] = useState('2026');
 
   const currentStuId = currentUser?.student?.studentId || currentUser?.studentId || null;
 
   const visiblePayments = useMemo(() => {
-    if (!isAdmin && currentStuId) {
-      return payments.filter((p) => p.studentId === currentStuId);
-    }
-    return payments;
-  }, [payments, isAdmin, currentStuId]);
+    return payments.filter((p) => {
+      if (!isAdmin && currentStuId && p.studentId !== currentStuId) {
+        return false;
+      }
+      const matchStatus = statusFilter === 'All' || p.status === statusFilter;
+      const matchTerm = termFilter === 'All' || p.term === termFilter;
+      return matchStatus && matchTerm;
+    });
+  }, [payments, isAdmin, currentStuId, statusFilter, termFilter]);
 
   const totalCollected = useMemo(
     () => visiblePayments.reduce((sum, p) => sum + Number(p.paidAmount || 0), 0),
@@ -54,22 +67,34 @@ export default function PaymentsSection({
     [visiblePayments],
   );
 
+  const handleCategoryChange = (nextCat) => {
+    setCategory(nextCat);
+    const cfg = FEE_CATEGORIES.find((c) => c.label === nextCat);
+    if (cfg) {
+      setTotalFee(cfg.fee);
+      setPaidAmount(cfg.fee);
+    }
+  };
+
   const handleRecordPayment = (e) => {
     e.preventDefault();
     const stu = students.find((s) => s.studentId === studentId);
+    const cfg = FEE_CATEGORIES.find((c) => c.label === category);
     const totalNum = Math.max(0, Number(totalFee) || 0);
     const paidNum = Math.max(0, Math.min(totalNum, Number(paidAmount) || 0));
     const dueNum = totalNum - paidNum;
 
     onAddPayment({
       id: `pay-${Date.now()}`,
-      receiptNo: Math.floor(100 + Math.random() * 900),
+      receiptNo: Math.floor(1100 + Math.random() * 8900),
       receiptDate: new Date().toISOString().replace('T', ' ').slice(0, 19),
-      receivedBy: currentUser?.name || 'Trevor Brown',
+      receivedBy: currentUser?.name || 'Albert (Principal / Accounts)',
       studentId: stu?.studentId || studentId,
       studentName: stu?.fullName || 'Student',
       programName: stu?.department || 'Computer Science',
-      feeType,
+      term,
+      studentCategory: category,
+      feeType: `${term} — ${cfg?.desc || category}`,
       year,
       month,
       totalFee: totalNum,
@@ -77,6 +102,27 @@ export default function PaymentsSection({
       paidAmount: paidNum,
       dueAmount: dueNum,
       status: dueNum === 0 ? 'Paid' : 'Due',
+    });
+  };
+
+  const downloadSingleReceiptPdf = (receipt) => {
+    if (!receipt) return;
+    printA4Document({
+      docTitle: 'Official Fee Payment Receipt',
+      docSubtitle: `Receipt #${receipt.receiptNo} • ${receipt.receiptDate}`,
+      badgeText: receipt.status,
+      fields: [
+        ['Student Name', receipt.studentName],
+        ['Register Number', receipt.studentId],
+        ['Department', receipt.programName],
+        ['Fee Category', receipt.studentCategory || 'Regular'],
+        ['Term & Fee Type', receipt.feeType],
+        ['Academic Year / Month', `${receipt.year} (${receipt.month})`],
+        ['Total Term Fee', `₹${Number(receipt.totalFee).toLocaleString('en-IN')}`],
+        ['Amount Paid', `₹${Number(receipt.paidAmount).toLocaleString('en-IN')}`],
+        ['Balance Due', `₹${Number(receipt.dueAmount).toLocaleString('en-IN')}`],
+      ],
+      summaryText: `Payment Status: ${receipt.status} | Received by: ${receipt.receivedBy}`,
     });
   };
 
@@ -88,11 +134,12 @@ export default function PaymentsSection({
         'Date',
         'Student ID',
         'Student Name',
-        'Program',
+        'Department',
+        'Category',
         'Fee Type',
-        'Total Fee',
-        'Paid',
-        'Due',
+        'Total Fee (INR)',
+        'Paid (INR)',
+        'Due (INR)',
         'Status',
       ],
       visiblePayments.map((p) => [
@@ -101,6 +148,7 @@ export default function PaymentsSection({
         p.studentId,
         p.studentName,
         p.programName,
+        p.studentCategory || 'Regular',
         p.feeType,
         p.totalFee,
         p.paidAmount,
@@ -108,6 +156,38 @@ export default function PaymentsSection({
         p.status,
       ]),
     );
+  };
+
+  const handleDownloadAllPaymentsPdf = () => {
+    if (visiblePayments.length === 0) return;
+    printA4Document({
+      docTitle: 'Consolidated Student Fee Payments Report',
+      docSubtitle: `Term Filter: ${termFilter} • Status: ${statusFilter} • ${visiblePayments.length} Receipt(s)`,
+      badgeText: `${visiblePayments.length} Receipts`,
+      tableHeaders: [
+        'Receipt #',
+        'Reg. No.',
+        'Student Name',
+        'Category',
+        'Fee Type',
+        'Total (₹)',
+        'Paid (₹)',
+        'Due (₹)',
+        'Status',
+      ],
+      tableRows: visiblePayments.map((p) => [
+        `#${p.receiptNo}`,
+        p.studentId,
+        p.studentName,
+        p.studentCategory || 'Regular',
+        p.feeType,
+        `₹${Number(p.totalFee).toLocaleString('en-IN')}`,
+        `₹${Number(p.paidAmount).toLocaleString('en-IN')}`,
+        `₹${Number(p.dueAmount).toLocaleString('en-IN')}`,
+        p.status,
+      ]),
+      summaryText: `Total Collected: ₹${totalCollected.toLocaleString('en-IN')} • Total Balance Due: ₹${totalDue.toLocaleString('en-IN')}`,
+    });
   };
 
   return (
@@ -125,11 +205,13 @@ export default function PaymentsSection({
 
         <div className="glass-card kpi-card">
           <div className="kpi-icon-box">
-            <DollarSign size={20} />
+            <IndianRupee size={20} />
           </div>
           <div>
             <span className="kpi-label">Total Paid</span>
-            <strong className="kpi-value kpi-mint">${totalCollected}</strong>
+            <strong className="kpi-value kpi-mint">
+              ₹{totalCollected.toLocaleString('en-IN')}
+            </strong>
           </div>
         </div>
 
@@ -139,7 +221,9 @@ export default function PaymentsSection({
           </div>
           <div>
             <span className="kpi-label">Balance Due</span>
-            <strong className="kpi-value">${totalDue}</strong>
+            <strong className="kpi-value">
+              ₹{totalDue.toLocaleString('en-IN')}
+            </strong>
           </div>
         </div>
 
@@ -148,15 +232,27 @@ export default function PaymentsSection({
             <Download size={20} />
           </div>
           <div>
-            <span className="kpi-label">Export Ledger</span>
-            <button
-              type="button"
-              className="btn-card-pill"
-              style={{ marginTop: 4 }}
-              onClick={handleDownloadPaymentsCsv}
-            >
-              Download CSV
-            </button>
+            <span className="kpi-label">Export All Payments</span>
+            <div className="card-actions" style={{ marginTop: 4 }}>
+              <button
+                type="button"
+                className="btn-card-pill"
+                disabled={visiblePayments.length === 0}
+                onClick={handleDownloadPaymentsCsv}
+              >
+                <Download size={12} />
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                className="btn-mint-primary btn-sm"
+                disabled={visiblePayments.length === 0}
+                onClick={handleDownloadAllPaymentsPdf}
+              >
+                <Printer size={12} />
+                <span>PDF</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -167,7 +263,7 @@ export default function PaymentsSection({
             <div className="card-section-header">
               <div>
                 <h2 className="card-title">Record Fee Payment</h2>
-                <p className="card-subtitle">Generate official student money receipt</p>
+                <p className="card-subtitle">Generate 3-term student fee receipt</p>
               </div>
               <span className="mode-badge mode-new">Admin</span>
             </div>
@@ -188,24 +284,40 @@ export default function PaymentsSection({
                 </select>
               </div>
 
-              <div className="form-field">
-                <label htmlFor="payType">Fee Type</label>
-                <select
-                  id="payType"
-                  value={feeType}
-                  onChange={(e) => setFeeType(e.target.value)}
-                >
-                  {FEE_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
+              <div className="form-row-2">
+                <div className="form-field">
+                  <label htmlFor="payTerm">Term</label>
+                  <select
+                    id="payTerm"
+                    value={term}
+                    onChange={(e) => setTerm(e.target.value)}
+                  >
+                    {TERMS.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="payCat">Category</label>
+                  <select
+                    id="payCat"
+                    value={category}
+                    onChange={(e) => handleCategoryChange(e.target.value)}
+                  >
+                    {FEE_CATEGORIES.map((c) => (
+                      <option key={c.label} value={c.label}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="form-row-2">
                 <div className="form-field">
-                  <label htmlFor="payTotal">Total Fee ($)</label>
+                  <label htmlFor="payTotal">Total Fee (₹)</label>
                   <input
                     id="payTotal"
                     type="number"
@@ -215,7 +327,7 @@ export default function PaymentsSection({
                   />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="payPaid">Pay Amount ($)</label>
+                  <label htmlFor="payPaid">Pay Amount (₹)</label>
                   <input
                     id="payPaid"
                     type="number"
@@ -255,11 +367,60 @@ export default function PaymentsSection({
           </div>
         )}
 
-        <div className="glass-card overview-panel">
-          <div className="card-section-header">
+        <div className="glass-card overview-panel" style={{ minWidth: 0 }}>
+          <div className="card-section-header" style={{ flexWrap: 'wrap', gap: 10 }}>
             <div>
               <h2 className="card-title">Payment Receipts</h2>
-              <p className="card-subtitle">Click View Receipt to print or download</p>
+              <p className="card-subtitle">
+                Download all receipts or click Download on any individual row
+              </p>
+            </div>
+            <div className="card-actions" style={{ flexWrap: 'wrap' }}>
+              <select
+                className="filter-select"
+                value={termFilter}
+                onChange={(e) => setTermFilter(e.target.value)}
+                aria-label="Filter by Term"
+              >
+                <option value="All">All Terms</option>
+                {TERMS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <div className="status-pills">
+                {['All', 'Paid', 'Due'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`status-filter-pill ${
+                      statusFilter === st ? 'is-selected' : ''
+                    }`}
+                    onClick={() => setStatusFilter(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn-card-pill"
+                disabled={visiblePayments.length === 0}
+                onClick={handleDownloadPaymentsCsv}
+              >
+                <Download size={13} />
+                <span>All CSV</span>
+              </button>
+              <button
+                type="button"
+                className="btn-mint-primary btn-sm"
+                disabled={visiblePayments.length === 0}
+                onClick={handleDownloadAllPaymentsPdf}
+              >
+                <Printer size={13} />
+                <span>All PDF</span>
+              </button>
             </div>
           </div>
 
@@ -270,12 +431,13 @@ export default function PaymentsSection({
                   <th>Receipt #</th>
                   <th>Student ID</th>
                   <th>Name</th>
-                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Fee Type</th>
                   <th>Total Fee</th>
                   <th>Paid</th>
                   <th>Due</th>
                   <th>Status</th>
-                  <th>Receipt</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -286,10 +448,11 @@ export default function PaymentsSection({
                     </td>
                     <td>{p.studentId}</td>
                     <td>{p.studentName}</td>
+                    <td>{p.studentCategory || 'Regular'}</td>
                     <td>{p.feeType}</td>
-                    <td>${p.totalFee}</td>
-                    <td>${p.paidAmount}</td>
-                    <td>${p.dueAmount}</td>
+                    <td>₹{Number(p.totalFee).toLocaleString('en-IN')}</td>
+                    <td>₹{Number(p.paidAmount).toLocaleString('en-IN')}</td>
+                    <td>₹{Number(p.dueAmount).toLocaleString('en-IN')}</td>
                     <td>
                       <span
                         className={`status-badge ${
@@ -300,14 +463,25 @@ export default function PaymentsSection({
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className="btn-card-pill"
-                        onClick={() => setSelectedReceipt(p)}
-                      >
-                        <Receipt size={13} />
-                        <span>View Receipt</span>
-                      </button>
+                      <div className="card-actions" style={{ gap: 6 }}>
+                        <button
+                          type="button"
+                          className="btn-card-pill"
+                          onClick={() => setSelectedReceipt(p)}
+                        >
+                          <Receipt size={12} />
+                          <span>View</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-card-pill"
+                          onClick={() => downloadSingleReceiptPdf(p)}
+                          title="Download A4 Receipt PDF"
+                        >
+                          <Download size={12} />
+                          <span>Download</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -317,7 +491,7 @@ export default function PaymentsSection({
         </div>
       </div>
 
-      {/* Print Payment Receipt Modal (Screenshot 2 style) */}
+      {/* Print Payment Receipt Modal */}
       {selectedReceipt && (
         <div
           className="modal-backdrop"
@@ -332,7 +506,7 @@ export default function PaymentsSection({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-header">
-              <h2 className="modal-title">Print Payment Receipt</h2>
+              <h2 className="modal-title">Payment Receipt</h2>
               <button
                 type="button"
                 className="icon-circle-btn"
@@ -442,25 +616,7 @@ export default function PaymentsSection({
                 type="button"
                 className="btn-mint-primary"
                 style={{ flex: '0 0 auto' }}
-                onClick={() =>
-                  printA4Document({
-                    docTitle: 'Official Fee Payment Receipt',
-                    docSubtitle: `Receipt #${selectedReceipt.receiptNo} • ${selectedReceipt.receiptDate}`,
-                    badgeText: selectedReceipt.status,
-                    fields: [
-                      ['Student Name', selectedReceipt.studentName],
-                      ['Register Number', selectedReceipt.studentId],
-                      ['Department', selectedReceipt.programName],
-                      ['Fee Category', selectedReceipt.studentCategory || 'Regular'],
-                      ['Term & Fee Type', selectedReceipt.feeType],
-                      ['Academic Year / Month', `${selectedReceipt.year} (${selectedReceipt.month})`],
-                      ['Total Term Fee', `₹${Number(selectedReceipt.totalFee).toLocaleString('en-IN')}`],
-                      ['Amount Paid', `₹${Number(selectedReceipt.paidAmount).toLocaleString('en-IN')}`],
-                      ['Balance Due', `₹${Number(selectedReceipt.dueAmount).toLocaleString('en-IN')}`],
-                    ],
-                    summaryText: `Payment Status: ${selectedReceipt.status} | Received by: ${selectedReceipt.receivedBy}`,
-                  })
-                }
+                onClick={() => downloadSingleReceiptPdf(selectedReceipt)}
               >
                 <Printer size={15} />
                 <span>Download</span>

@@ -209,6 +209,30 @@ async function run() {
          address = VALUES(address)`,
       [SEED_STUDENTS],
     );
+    // Ensure sequential 1, 2, 3... IDs in TiDB (avoid 5-digit AUTO_ID_CACHE jumps)
+    const [existingRows] = await pool.query(
+      'SELECT id FROM students ORDER BY student_id ASC, id ASC',
+    );
+    let needsRenumber = existingRows.some((r, idx) => Number(r.id) !== idx + 1);
+    if (needsRenumber) {
+      // Shift to temporary offset first to avoid primary-key collisions, then assign 1..N
+      for (let i = 0; i < existingRows.length; i += 1) {
+        await pool.query('UPDATE students SET id = ? WHERE id = ?', [
+          1000000 + i + 1,
+          existingRows[i].id,
+        ]);
+      }
+      for (let i = 0; i < existingRows.length; i += 1) {
+        await pool.query('UPDATE students SET id = ? WHERE id = ?', [
+          i + 1,
+          1000000 + i + 1,
+        ]);
+      }
+      await pool.query(
+        `ALTER TABLE students AUTO_INCREMENT = ${existingRows.length + 1}`,
+      );
+      console.log(`Renumbered ${existingRows.length} student IDs sequentially (1..${existingRows.length}).`);
+    }
     console.log('Seeded initial sample student records (skipped existing duplicates).');
   }
 
