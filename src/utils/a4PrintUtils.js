@@ -10,6 +10,7 @@ export function printA4Document({
   tableHeaders = [],
   tableRows = [],
   summaryText = '',
+  includeGradesAndDisclaimer = false,
 }) {
   const escapeHtml = (val) =>
     String(val ?? '')
@@ -217,8 +218,23 @@ export function printA4Document({
       font-size: 11px;
       color: #475569;
     }
+    .page-break {
+      page-break-before: always;
+      margin-top: 24px;
+    }
+    .disclaimer-box {
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
     @media print {
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-break { margin-top: 0; }
     }
   </style>
 </head>
@@ -271,6 +287,81 @@ export function printA4Document({
       </div>
     </footer>
   </div>
+  ${
+    includeGradesAndDisclaimer
+      ? `<div class="a4-sheet page-break">
+          <div>
+            <header class="univ-header">
+              <div class="univ-brand">
+                <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
+                  <path d="M32 4 L56 12 V30 C56 45 45 55 32 60 C19 55 8 45 8 30 V12 L32 4 Z" fill="#0B2142" stroke="#0B2142" stroke-width="2.5"/>
+                  <path d="M32 8 L52 14.5 V29.5 C52 42 42.5 50.5 32 55 C21.5 50.5 12 42 12 29.5 V14.5 L32 8 Z" fill="none" stroke="#5eead4" stroke-width="1.2"/>
+                  <path d="M20 24 H31 V42 C27 40 23 40 20 41.5 Z" fill="#ffffff"/>
+                  <path d="M44 24 H33 V42 C37 40 41 40 44 41.5 Z" fill="#ccfbf1"/>
+                  <path d="M25 19 H39 L32 14 Z" fill="#f59e0b"/>
+                  <circle cx="32" cy="46" r="2.2" fill="#f59e0b"/>
+                </svg>
+                <div>
+                  <h1 class="univ-title">Dynamic University</h1>
+                  <p class="univ-addr">
+                    Guindy Institutional Area, Chennai, Tamil Nadu 600032<br/>
+                    Phone: +91 44 2235 8400 &bull; Email: info@dynamicuniversity.edu.in
+                  </p>
+                </div>
+              </div>
+              <span class="doc-badge">Page 2 &bull; Grades &amp; Disclaimer</span>
+            </header>
+
+            <div class="doc-heading">
+              <h2>Grading System &amp; Official Disclaimer</h2>
+              <p>10-Point Choice Based Credit System (CBCS) — Dynamic University, Tamil Nadu</p>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Letter Grade</th>
+                  <th>Grade Point (Out of 10)</th>
+                  <th>Marks Range (%)</th>
+                  <th>Performance Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>O</strong></td><td>10.0</td><td>90 – 100</td><td>Outstanding</td></tr>
+                <tr><td><strong>A+</strong></td><td>9.0</td><td>80 – 89</td><td>Excellent</td></tr>
+                <tr><td><strong>A</strong></td><td>8.0</td><td>70 – 79</td><td>Very Good</td></tr>
+                <tr><td><strong>B+</strong></td><td>7.0</td><td>60 – 69</td><td>Good</td></tr>
+                <tr><td><strong>B</strong></td><td>6.0</td><td>50 – 59</td><td>Above Average / Pass</td></tr>
+                <tr><td><strong>RA / F</strong></td><td>0.0</td><td>Below 50</td><td>Re-Appearance / Fail</td></tr>
+              </tbody>
+            </table>
+
+            <div class="disclaimer-box">
+              <strong>Official University Disclaimer:</strong><br/>
+              1. This statement of marks is issued electronically by the Office of the Controller of Examinations, Dynamic University, Guindy, Chennai, Tamil Nadu (TNEA Code: 24242).<br/>
+              2. CGPA is calculated on a 10.00-point scale weighted by course credits across all completed semesters.<br/>
+              3. Any discrepancy in candidate particulars, course codes, or marks must be reported to the Examination Cell within 15 days of publication.<br/>
+              4. Verification of this document can be confirmed using the candidate Register Number on the official Dynamic University portal.
+            </div>
+          </div>
+
+          <footer class="a4-footer">
+            <div class="seal-box">
+              <strong>Controller of Examinations</strong><br/>
+              Dynamic University, Tamil Nadu<br/>
+              Generated on ${new Date().toLocaleDateString('en-IN')}
+            </div>
+            <div class="sign-box">
+              <svg width="140" height="44" viewBox="0 0 160 50" aria-label="Principal Signature of Albert">
+                <path d="M18 38 C28 12, 38 12, 42 36 M24 28 L44 26 M48 35 C54 14, 58 14, 56 35 C62 24, 68 24, 70 34 C74 22, 82 22, 84 34 C90 25, 96 25, 102 33 C110 20, 118 28, 138 26" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div class="sign-label">Albert</div>
+              <div class="sign-sub">Principal, Dynamic University</div>
+            </div>
+          </footer>
+        </div>`
+      : ''
+  }
   <script>
     window.onload = function() { setTimeout(function() { window.print(); }, 250); };
   </script>

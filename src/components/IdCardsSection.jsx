@@ -181,7 +181,7 @@ export default function IdCardsSection({
               >
                 <Download size={15} />
                 <span>
-                  {deptFilter === 'All' ? 'Download Dept A4' : `Download ${deptFilter} A4`}
+                  {deptFilter === 'All' ? 'Download (Dept)' : `Download (${deptFilter})`}
                 </span>
               </button>
               <button
@@ -192,7 +192,7 @@ export default function IdCardsSection({
                 disabled={students.length === 0}
               >
                 <Download size={15} />
-                <span>Download Overall A4</span>
+                <span>Download (Overall)</span>
               </button>
             </div>
           ) : (
@@ -204,7 +204,7 @@ export default function IdCardsSection({
               disabled={visibleStudents.length === 0}
             >
               <Download size={15} />
-              <span>Download A4 ID Card</span>
+              <span>Download</span>
             </button>
           )}
         </div>
@@ -348,7 +348,7 @@ export default function IdCardsSection({
                 onClick={() => downloadSingleStudentId(selectedCardStudent)}
               >
                 <Download size={15} />
-                <span>Download A4 ID Card</span>
+                <span>Download</span>
               </button>
             </div>
           </div>

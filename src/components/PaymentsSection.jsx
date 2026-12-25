@@ -463,7 +463,7 @@ export default function PaymentsSection({
                 }
               >
                 <Printer size={15} />
-                <span>Download A4 Receipt</span>
+                <span>Download</span>
               </button>
             </div>
           </div>

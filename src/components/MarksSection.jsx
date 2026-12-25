@@ -9,22 +9,49 @@ import {
   Save,
   TrendingUp,
 } from 'lucide-react';
+import { INITIAL_COURSES } from '../data/erpData';
 import { downloadCsvFile } from '../utils/exportUtils';
 import { printA4Document } from '../utils/a4PrintUtils';
 import { getInitials } from '../utils/validation';
 
 function calculateGradeAndResult(total) {
-  if (total >= 90) return { grade: 'A+', result: 'Pass' };
-  if (total >= 80) return { grade: 'A', result: 'Pass' };
-  if (total >= 70) return { grade: 'B+', result: 'Pass' };
-  if (total >= 60) return { grade: 'B', result: 'Pass' };
-  if (total >= 50) return { grade: 'C', result: 'Pass' };
-  return { grade: 'F', result: 'Fail' };
+  if (total >= 90) return { grade: 'O', result: 'Pass' };
+  if (total >= 80) return { grade: 'A+', result: 'Pass' };
+  if (total >= 70) return { grade: 'A', result: 'Pass' };
+  if (total >= 60) return { grade: 'B+', result: 'Pass' };
+  if (total >= 50) return { grade: 'B', result: 'Pass' };
+  return { grade: 'RA', result: 'Fail' };
 }
 
 function buildSubjectRows(student, record) {
   const baseTheory = Number(record.semester) || 50;
   const basePractical = Math.round((Number(record.internal) || 35) * 0.5);
+  const deptCourse = INITIAL_COURSES.find((c) => c.department === student.department);
+
+  if (deptCourse?.subjects?.length) {
+    return deptCourse.subjects.map((sub, idx) => {
+      const hasPractical = (sub.practicalMarks ?? 0) > 0;
+      const theoryCap = sub.theoryMarks || 100;
+      const practicalCap = sub.practicalMarks || 0;
+      const theory = Math.min(theoryCap, Math.round((baseTheory / 60) * theoryCap * (0.88 + (idx % 3) * 0.04)));
+      const practical = hasPractical
+        ? Math.min(practicalCap, Math.max(Math.round(practicalCap * 0.7), Math.round((basePractical / 20) * practicalCap)))
+        : 0;
+      const total = theory + practical;
+      const { grade, result } = calculateGradeAndResult(total);
+      return {
+        code: sub.code,
+        name: sub.name,
+        theory,
+        practical,
+        maxMarks: 100,
+        total,
+        grade,
+        result,
+      };
+    });
+  }
+
   const prefix = (student.department || 'CS')
     .split(' ')
     .map((w) => w[0])
@@ -63,7 +90,11 @@ function buildSubjectRows(student, record) {
     },
   ];
 
-  return rows.map((r) => ({ ...r, total: r.theory + r.practical }));
+  return rows.map((r) => {
+    const total = r.theory + r.practical;
+    const { grade, result } = calculateGradeAndResult(total);
+    return { ...r, total, grade, result };
+  });
 }
 
 /**
@@ -331,7 +362,46 @@ export default function MarksSection({
                 <button
                   type="button"
                   className="btn-card-pill"
-                  onClick={() => window.print()}
+                  onClick={() =>
+                    printA4Document({
+                      docTitle: 'Official Semester Marksheet',
+                      docSubtitle: `${activeMarksheetRow.student.department} • ${activeMarksheetRow.student.year}`,
+                      badgeText: `CGPA ${Number(activeMarksheetRow.student.gpa).toFixed(2)} / 10`,
+                      fields: [
+                        ['Student Name', activeMarksheetRow.student.fullName],
+                        ['Register Number', activeMarksheetRow.student.studentId],
+                        ['Department', activeMarksheetRow.student.department],
+                        ['Academic Year', activeMarksheetRow.student.year],
+                        ['Admission Date', activeMarksheetRow.student.enrollmentDate],
+                        ['Overall CGPA', `${Number(activeMarksheetRow.student.gpa).toFixed(2)} / 10.00`],
+                      ],
+                      tableHeaders: ['Course Code', 'Course Name', 'Theory', 'Practical', 'Max Marks', 'Total', 'Grade', 'Result'],
+                      tableRows: [
+                        ...marksheetSubjects.map((s) => [
+                          s.code,
+                          s.name,
+                          s.theory,
+                          s.practical,
+                          s.maxMarks,
+                          s.total,
+                          s.grade,
+                          s.result,
+                        ]),
+                        [
+                          'TOTAL',
+                          'Aggregate',
+                          marksheetTotals.theory,
+                          marksheetTotals.practical,
+                          marksheetTotals.maxMarks,
+                          marksheetTotals.total,
+                          activeMarksheetRow.grade,
+                          activeMarksheetRow.result,
+                        ],
+                      ],
+                      summaryText: `Result: ${activeMarksheetRow.result} • Overall Grade: ${activeMarksheetRow.grade} • Aggregate: ${marksheetTotals.total}/${marksheetTotals.maxMarks}`,
+                      includeGradesAndDisclaimer: true,
+                    })
+                  }
                   disabled={!activeMarksheetRow}
                 >
                   <Printer size={13} />
@@ -535,7 +605,7 @@ export default function MarksSection({
                       ['Admission Date', activeMarksheetRow.student.enrollmentDate],
                       ['Overall CGPA', `${Number(activeMarksheetRow.student.gpa).toFixed(2)} / 10.00`],
                     ],
-                    tableHeaders: ['Subject Code', 'Subject Name', 'Theory', 'Practical', 'Max Marks', 'Total'],
+                    tableHeaders: ['Course Code', 'Course Name', 'Theory', 'Practical', 'Max Marks', 'Total', 'Grade', 'Result'],
                     tableRows: [
                       ...marksheetSubjects.map((s) => [
                         s.code,
@@ -544,6 +614,8 @@ export default function MarksSection({
                         s.practical,
                         s.maxMarks,
                         s.total,
+                        s.grade,
+                        s.result,
                       ]),
                       [
                         'TOTAL',
@@ -552,14 +624,17 @@ export default function MarksSection({
                         marksheetTotals.practical,
                         marksheetTotals.maxMarks,
                         marksheetTotals.total,
+                        activeMarksheetRow.grade,
+                        activeMarksheetRow.result,
                       ],
                     ],
                     summaryText: `Result: ${activeMarksheetRow.result} • Grade: ${activeMarksheetRow.grade} • Aggregate: ${marksheetTotals.total}/${marksheetTotals.maxMarks}`,
+                    includeGradesAndDisclaimer: true,
                   })
                 }
               >
-                <Printer size={14} />
-                <span>Download A4 Marksheet</span>
+                <Download size={14} />
+                <span>Download</span>
               </button>
             </div>
 

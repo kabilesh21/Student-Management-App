@@ -216,7 +216,7 @@ export default function StudentPortalHub({
                 }
               >
                 <Download size={14} />
-                <span>Download A4 Hall Ticket</span>
+                <span>Download</span>
               </button>
             </div>
 
@@ -325,7 +325,7 @@ export default function StudentPortalHub({
                       }
                     >
                       <Download size={12} />
-                      <span>A4</span>
+                      <span>Download</span>
                     </button>
                   </div>
                 </div>
