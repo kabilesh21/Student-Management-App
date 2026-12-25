@@ -56,6 +56,18 @@ export function printA4Document({
           </table>`
         : '';
 
+    const pSummaryHtml =
+      Array.isArray(page.summaryItems) && page.summaryItems.length > 0
+        ? `<div class="summary-box">
+            ${page.summaryTitle ? `<div style="margin-bottom:6px;font-weight:800;">${escapeHtml(page.summaryTitle)}</div>` : ''}
+            ${page.summaryItems
+              .map((line) => `<div style="margin-top:4px;line-height:1.5;">&bull; ${escapeHtml(line)}</div>`)
+              .join('')}
+          </div>`
+        : page.summaryText
+          ? `<div class="summary-box">${escapeHtml(page.summaryText)}</div>`
+          : '';
+
     return `<div class="a4-sheet${isPageBreak ? ' page-break' : ''}">
       <div>
         <header class="univ-header">
@@ -86,7 +98,7 @@ export function printA4Document({
 
         ${pFieldsHtml}
         ${pTableHtml}
-        ${page.summaryText ? `<div class="summary-box">${escapeHtml(page.summaryText)}</div>` : ''}
+        ${pSummaryHtml}
       </div>
 
       <footer class="a4-footer">

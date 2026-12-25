@@ -178,9 +178,9 @@ export default function TimetableSection({
                 const dayPages = DAYS.map((dayName) => {
                   const daySlots = visibleSlots.filter((s) => s.day === dayName);
                   if (daySlots.length === 0) return null;
-                  const legend = buildFacultyLegend(daySlots)
-                    .map((f) => `${f.shortcut} = ${f.fullName} (${f.subjects.join(', ')})`)
-                    .join(' | ');
+                  const legendItems = buildFacultyLegend(daySlots).map(
+                    (f) => `${f.shortcut} — ${f.fullName} (Teaches: ${f.subjects.join(', ')})`,
+                  );
                   return {
                     docTitle: `${dayName} — Academic Class Timetable`,
                     docSubtitle:
@@ -196,9 +196,11 @@ export default function TimetableSection({
                       getFacultyShortcut(s.faculty),
                       s.room,
                     ]),
-                    summaryText: legend
-                      ? `Faculty Legend: ${legend}`
-                      : 'Dynamic University Academic Timetable',
+                    summaryTitle: 'Faculty Shortcuts & Subjects Taught:',
+                    summaryItems:
+                      legendItems.length > 0
+                        ? legendItems
+                        : ['Dynamic University Academic Timetable'],
                   };
                 }).filter(Boolean);
 

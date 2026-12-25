@@ -787,6 +787,7 @@ export default function App() {
         {activeTab === 'reports' && isAdmin && (
           <ReportsSection
             students={students}
+            studentProfiles={studentProfiles}
             attendanceByDate={attendanceByDate}
             marksByStudent={marksByStudent}
             isAdmin={isAdmin}

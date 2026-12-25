@@ -4424,3 +4424,32 @@ select {
   color: #0B2142 !important;
   border-color: #93c5fd !important;
 }
+
+/* Prevent badge/tag overflow inside cards across all sections (Image 1 fix) */
+.dept-card,
+.student-card,
+.glass-card {
+  min-width: 0;
+}
+
+.dept-metrics-row {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+
+.tag-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.tag-group .status-badge,
+.dept-card .status-badge {
+  white-space: normal !important;
+  word-break: break-word;
+  max-width: 100%;
+  text-align: left;
+  line-height: 1.35;
+}
