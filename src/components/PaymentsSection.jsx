@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Download,
   Eye,
-  GraduationCap,
   IndianRupee,
   Plus,
   Printer,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { printA4Document } from '../utils/a4PrintUtils';
 import { downloadCsvFile } from '../utils/exportUtils';
+import DynamicUniversityLogo from './DynamicUniversityLogo';
 
 const TERMS = ['Term 1', 'Term 2', 'Term 3'];
 const FEE_CATEGORIES = [
@@ -525,9 +525,7 @@ export default function PaymentsSection({
 
               <div className="receipt-header-grid">
                 <div className="receipt-org-block">
-                  <span className="brand-logo" aria-hidden="true">
-                    <GraduationCap size={20} />
-                  </span>
+                  <DynamicUniversityLogo size={50} />
                   <div>
                     <strong>Dynamic University</strong>
                     <div className="meta-label">

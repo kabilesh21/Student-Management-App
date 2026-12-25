@@ -570,7 +570,7 @@ export default function StudentPortalHub({
         <div className="overview-container">
           <div className="glass-card overview-panel">
             <div className="modal-profile-head">
-              <DynamicUniversityLogo size={42} />
+              <DynamicUniversityLogo size={58} />
               <div>
                 <h3 className="card-title">Dynamic University — Student Registration &amp; Campus ERP</h3>
                 <p className="card-subtitle">

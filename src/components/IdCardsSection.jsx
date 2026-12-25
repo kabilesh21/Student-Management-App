@@ -226,7 +226,7 @@ export default function IdCardsSection({
               title="Click to inspect and download individual A4 ID Card"
             >
               <div className="id-card-header">
-                <DynamicUniversityLogo size={34} />
+                <DynamicUniversityLogo size={42} />
                 <div>
                   <div className="id-card-org">
                     Dynamic University

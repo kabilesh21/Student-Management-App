@@ -85,7 +85,7 @@ export default function Navbar({
           onClick={() => onTabChange('overview')}
           aria-label="Go to Dashboard"
         >
-          <DynamicUniversityLogo size={34} />
+          <DynamicUniversityLogo size={40} />
           <span className="brand-name">Dynamic University</span>
         </button>
 

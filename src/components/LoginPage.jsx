@@ -207,7 +207,7 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
       {/* Engineering College Top Utility Bar (Reference Layout) */}
       <div className="du-utility-bar">
         <div className="du-utility-brand">
-          <DynamicUniversityLogo size={42} />
+          <DynamicUniversityLogo size={56} />
           <div>
             <div className="du-brand-title">DYNAMIC UNIVERSITY</div>
             <div className="du-brand-sub">Autonomous Institution &bull; Guindy, Chennai, Tamil Nadu</div>
@@ -562,7 +562,7 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
             {/* Left Form Container: Sign In */}
             <div className="orio-form-pane orio-signin-pane">
               <div className="orio-brand-mini">
-                <DynamicUniversityLogo size={28} />
+                <DynamicUniversityLogo size={44} />
                 <span className="orio-brand-text">Dynamic University</span>
               </div>
 
@@ -720,7 +720,7 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
             {/* Right Form Container: Create Account */}
             <div className="orio-form-pane orio-signup-pane">
               <div className="orio-brand-mini">
-                <DynamicUniversityLogo size={28} />
+                <DynamicUniversityLogo size={44} />
                 <span className="orio-brand-text">Dynamic University</span>
               </div>
 

@@ -19,6 +19,8 @@ export function printA4Document({
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
+  const logoUrl = `${window.location.origin}/du-logo.png`;
+
   const buildSheetHtml = (page, isPageBreak = false) => {
     const pFieldsHtml =
       page.fields && page.fields.length > 0
@@ -72,14 +74,7 @@ export function printA4Document({
       <div>
         <header class="univ-header">
           <div class="univ-brand">
-            <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M32 4 L56 12 V30 C56 45 45 55 32 60 C19 55 8 45 8 30 V12 L32 4 Z" fill="#0B2142" stroke="#0B2142" stroke-width="2.5"/>
-              <path d="M32 8 L52 14.5 V29.5 C52 42 42.5 50.5 32 55 C21.5 50.5 12 42 12 29.5 V14.5 L32 8 Z" fill="none" stroke="#93c5fd" stroke-width="1.2"/>
-              <path d="M20 24 H31 V42 C27 40 23 40 20 41.5 Z" fill="#ffffff"/>
-              <path d="M44 24 H33 V42 C37 40 41 40 44 41.5 Z" fill="#e6edf7"/>
-              <path d="M25 19 H39 L32 14 Z" fill="#f59e0b"/>
-              <circle cx="32" cy="46" r="2.2" fill="#f59e0b"/>
-            </svg>
+            <img src="${logoUrl}" alt="Dynamic University Logo" style="width:74px;height:74px;object-fit:contain;display:block;border-radius:6px;" />
             <div>
               <h1 class="univ-title">Dynamic University</h1>
               <p class="univ-addr">
@@ -317,14 +312,7 @@ export function printA4Document({
           <div>
             <header class="univ-header">
               <div class="univ-brand">
-                <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
-                  <path d="M32 4 L56 12 V30 C56 45 45 55 32 60 C19 55 8 45 8 30 V12 L32 4 Z" fill="#0B2142" stroke="#0B2142" stroke-width="2.5"/>
-                  <path d="M32 8 L52 14.5 V29.5 C52 42 42.5 50.5 32 55 C21.5 50.5 12 42 12 29.5 V14.5 L32 8 Z" fill="none" stroke="#5eead4" stroke-width="1.2"/>
-                  <path d="M20 24 H31 V42 C27 40 23 40 20 41.5 Z" fill="#ffffff"/>
-                  <path d="M44 24 H33 V42 C37 40 41 40 44 41.5 Z" fill="#ccfbf1"/>
-                  <path d="M25 19 H39 L32 14 Z" fill="#f59e0b"/>
-                  <circle cx="32" cy="46" r="2.2" fill="#f59e0b"/>
-                </svg>
+                <img src="${logoUrl}" alt="Dynamic University Logo" style="width:74px;height:74px;object-fit:contain;display:block;border-radius:6px;" />
                 <div>
                   <h1 class="univ-title">Dynamic University</h1>
                   <p class="univ-addr">
