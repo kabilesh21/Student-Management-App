@@ -1,4 +1,4 @@
-import { CheckCircle2, Download, FileJson, FileSpreadsheet, ShieldCheck } from 'lucide-react';
+import { Download, FileJson, FileSpreadsheet, ShieldCheck } from 'lucide-react';
 
 function downloadFile(filename, content, mimeType) {
   const blob = new Blob([content], { type: mimeType });
@@ -18,16 +18,42 @@ function escapeCsv(value) {
   return str;
 }
 
-/**
- * Reports, data audit, and CSV/JSON export tab.
- */
-export default function ReportsSection({ students }) {
-  const missingAddressCount = students.filter(
-    (s) => !s.address || s.address.trim() === '',
-  ).length;
-  const honorCount = students.filter((s) => parseFloat(s.gpa) >= 3.75).length;
+const DEFAULT_REPORT_DATE = new Date().toISOString().split('T')[0];
 
-  const handleExportCsv = () => {
+/**
+ * Reports module: Student reports, Attendance reports, and Academic reports.
+ */
+export default function ReportsSection({
+  students,
+  attendanceByDate,
+  marksByStudent,
+  isAdmin,
+  currentStudentId,
+}) {
+  const scopedStudents =
+    !isAdmin && currentStudentId
+      ? students.filter((s) => s.studentId === currentStudentId)
+      : students;
+
+  const dateKeys = Object.keys(attendanceByDate);
+  const effectiveDates =
+    dateKeys.length > 0 ? dateKeys : [DEFAULT_REPORT_DATE];
+
+  const attendanceSummary = scopedStudents.map((student) => {
+    let present = 0;
+    let late = 0;
+    let absent = 0;
+    for (const d of effectiveDates) {
+      const val = attendanceByDate[d]?.[student.id] || 'Present';
+      if (val === 'Present') present += 1;
+      else if (val === 'Late') late += 1;
+      else absent += 1;
+    }
+    const pct = Math.round(((present + late * 0.5) / effectiveDates.length) * 100);
+    return { student, present, late, absent, pct };
+  });
+
+  const handleExportStudentCsv = () => {
     const headers = [
       'Student ID',
       'Full Name',
@@ -40,7 +66,7 @@ export default function ReportsSection({ students }) {
       'Status',
       'Address',
     ];
-    const rows = students.map((s) => [
+    const rows = scopedStudents.map((s) => [
       s.studentId,
       s.fullName,
       s.email,
@@ -52,30 +78,95 @@ export default function ReportsSection({ students }) {
       s.status,
       s.address || '',
     ]);
-    const csv = [headers, ...rows]
-      .map((row) => row.map(escapeCsv).join(','))
-      .join('\n');
+    const csv = [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n');
+    downloadFile('student_report.csv', csv, 'text/csv;charset=utf-8;');
+  };
 
-    downloadFile('students_export.csv', csv, 'text/csv;charset=utf-8;');
+  const handleExportAttendanceCsv = () => {
+    const headers = [
+      'Student ID',
+      'Full Name',
+      'Department',
+      'Present Days',
+      'Late Days',
+      'Absent Days',
+      'Attendance Percentage',
+    ];
+    const rows = attendanceSummary.map((item) => [
+      item.student.studentId,
+      item.student.fullName,
+      item.student.department,
+      item.present,
+      item.late,
+      item.absent,
+      `${item.pct}%`,
+    ]);
+    const csv = [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n');
+    downloadFile('attendance_report.csv', csv, 'text/csv;charset=utf-8;');
+  };
+
+  const handleExportAcademicCsv = () => {
+    const headers = [
+      'Student ID',
+      'Full Name',
+      'Department',
+      'Subject',
+      'Internal (40)',
+      'Semester (60)',
+      'Total (100)',
+      'GPA',
+    ];
+    const rows = scopedStudents.map((s) => {
+      const m = marksByStudent[s.studentId] || {
+        subject: `${s.department} Core`,
+        internal: 34,
+        semester: 51,
+      };
+      const total = Number(m.internal) + Number(m.semester);
+      return [
+        s.studentId,
+        s.fullName,
+        s.department,
+        m.subject,
+        m.internal,
+        m.semester,
+        total,
+        s.gpa,
+      ];
+    });
+    const csv = [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n');
+    downloadFile('academic_marks_report.csv', csv, 'text/csv;charset=utf-8;');
   };
 
   const handleExportJson = () => {
     downloadFile(
-      'students_export.json',
-      JSON.stringify(students, null, 2),
+      'edumint_full_report.json',
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          students: scopedStudents,
+          attendanceSummary: attendanceSummary.map((a) => ({
+            studentId: a.student.studentId,
+            fullName: a.student.fullName,
+            percentage: a.pct,
+          })),
+        },
+        null,
+        2,
+      ),
       'application/json',
     );
   };
 
   return (
-    <section className="overview-container" aria-label="Reports and Exports">
+    <section className="overview-container" aria-label="Reports Center">
       <div className="overview-split">
         <div className="glass-card overview-panel">
           <div className="card-section-header">
             <div>
-              <h2 className="card-title">Export Student Registry</h2>
+              <h2 className="card-title">Downloadable Reports</h2>
               <p className="card-subtitle">
-                Download live TiDB Cloud student records in CSV or JSON format
+                Export Student, Attendance, and Academic Reports
               </p>
             </div>
           </div>
@@ -84,17 +175,63 @@ export default function ReportsSection({ students }) {
             <button
               type="button"
               className="leader-row"
-              onClick={handleExportCsv}
-              disabled={students.length === 0}
+              onClick={handleExportStudentCsv}
+              disabled={scopedStudents.length === 0}
             >
               <div className="leader-left">
                 <span className="kpi-icon-box" aria-hidden="true">
                   <FileSpreadsheet size={18} />
                 </span>
                 <div>
-                  <div className="leader-name">Download CSV Spreadsheet</div>
+                  <div className="leader-name">Student Directory Report (CSV)</div>
                   <div className="leader-dept">
-                    Excel &amp; Google Sheets compatible ({students.length} records)
+                    Profiles, departments &amp; enrollment ({scopedStudents.length} records)
+                  </div>
+                </div>
+              </div>
+              <span className="btn-card-pill">
+                <Download size={13} />
+                <span>CSV</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="leader-row"
+              onClick={handleExportAttendanceCsv}
+              disabled={scopedStudents.length === 0}
+            >
+              <div className="leader-left">
+                <span className="kpi-icon-box" aria-hidden="true">
+                  <FileSpreadsheet size={18} />
+                </span>
+                <div>
+                  <div className="leader-name">Attendance Percentage Report (CSV)</div>
+                  <div className="leader-dept">
+                    Present, late, absent counts &amp; monthly percentage
+                  </div>
+                </div>
+              </div>
+              <span className="btn-card-pill">
+                <Download size={13} />
+                <span>CSV</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="leader-row"
+              onClick={handleExportAcademicCsv}
+              disabled={scopedStudents.length === 0}
+            >
+              <div className="leader-left">
+                <span className="kpi-icon-box" aria-hidden="true">
+                  <FileSpreadsheet size={18} />
+                </span>
+                <div>
+                  <div className="leader-name">Academic Marks &amp; GPA Report (CSV)</div>
+                  <div className="leader-dept">
+                    Internal, semester marks, totals &amp; GPA
                   </div>
                 </div>
               </div>
@@ -108,17 +245,15 @@ export default function ReportsSection({ students }) {
               type="button"
               className="leader-row"
               onClick={handleExportJson}
-              disabled={students.length === 0}
+              disabled={scopedStudents.length === 0}
             >
               <div className="leader-left">
                 <span className="kpi-icon-box" aria-hidden="true">
                   <FileJson size={18} />
                 </span>
                 <div>
-                  <div className="leader-name">Download JSON Backup</div>
-                  <div className="leader-dept">
-                    Full structured API payload snapshot
-                  </div>
+                  <div className="leader-name">Full JSON Snapshot</div>
+                  <div className="leader-dept">Complete structured data backup</div>
                 </div>
               </div>
               <span className="btn-card-pill">
@@ -132,58 +267,37 @@ export default function ReportsSection({ students }) {
         <div className="glass-card overview-panel">
           <div className="card-section-header">
             <div>
-              <h2 className="card-title">Registry Data Quality Audit</h2>
+              <h2 className="card-title">Attendance &amp; Academic Summary</h2>
               <p className="card-subtitle">
-                Automated checks across your active TiDB Cloud dataset
+                Live preview across {scopedStudents.length} student(s)
               </p>
             </div>
           </div>
 
           <div className="leader-list">
-            <div className="leader-row">
-              <div className="leader-left">
-                <span className="kpi-icon-box" aria-hidden="true">
-                  <ShieldCheck size={18} />
-                </span>
-                <div>
-                  <div className="leader-name">Unique ID &amp; Email Integrity</div>
-                  <div className="leader-dept">
-                    Enforced by MySQL UNIQUE constraints
+            {attendanceSummary.map((item) => (
+              <div key={item.student.id} className="leader-row">
+                <div className="leader-left">
+                  <span className="kpi-icon-box" aria-hidden="true">
+                    <ShieldCheck size={18} />
+                  </span>
+                  <div>
+                    <div className="leader-name">{item.student.fullName}</div>
+                    <div className="leader-dept">
+                      {item.student.studentId} &bull; GPA{' '}
+                      {Number(item.student.gpa).toFixed(2)}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <span className="status-badge badge-active">Verified</span>
-            </div>
-
-            <div className="leader-row">
-              <div className="leader-left">
-                <span className="kpi-icon-box" aria-hidden="true">
-                  <CheckCircle2 size={18} />
+                <span
+                  className={`status-badge ${
+                    item.pct < 75 ? 'badge-leave' : 'badge-active'
+                  }`}
+                >
+                  {item.pct}% Attendance
                 </span>
-                <div>
-                  <div className="leader-name">Honor Roll Eligible (GPA &ge; 3.75)</div>
-                  <div className="leader-dept">
-                    Students qualifying for academic distinction
-                  </div>
-                </div>
               </div>
-              <span className="leader-gpa">{honorCount}</span>
-            </div>
-
-            <div className="leader-row">
-              <div className="leader-left">
-                <span className="kpi-icon-box" aria-hidden="true">
-                  <CheckCircle2 size={18} />
-                </span>
-                <div>
-                  <div className="leader-name">Profiles Missing Address</div>
-                  <div className="leader-dept">
-                    Optional mailing address not yet filled
-                  </div>
-                </div>
-              </div>
-              <span className="status-badge badge-leave">{missingAddressCount}</span>
-            </div>
+            ))}
           </div>
         </div>
       </div>

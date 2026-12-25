@@ -50,9 +50,9 @@ export function validateStudentPayload(body = {}) {
 
   const gpaNum = Number(gpaRaw);
   if (gpaRaw === undefined || gpaRaw === null || gpaRaw === '' || Number.isNaN(gpaNum)) {
-    errors.gpa = 'GPA is required.';
-  } else if (gpaNum < 0 || gpaNum > 4) {
-    errors.gpa = 'GPA must be between 0.00 and 4.00.';
+    errors.gpa = 'CGPA is required.';
+  } else if (gpaNum < 0 || gpaNum > 10) {
+    errors.gpa = 'CGPA must be between 0.00 and 10.00.';
   }
 
   if (!enrollmentDate || !/^\d{4}-\d{2}-\d{2}$/.test(enrollmentDate)) {

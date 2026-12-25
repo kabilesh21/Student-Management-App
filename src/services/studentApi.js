@@ -48,3 +48,19 @@ export async function deleteStudentById(id) {
   });
   return res.data;
 }
+
+export async function loginUser({ role, identifier, password }) {
+  const res = await request('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ role, identifier, password }),
+  });
+  return res.data;
+}
+
+export async function signupStudent({ studentId, email, password }) {
+  const res = await request('/api/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ studentId, email, password }),
+  });
+  return res.data;
+}

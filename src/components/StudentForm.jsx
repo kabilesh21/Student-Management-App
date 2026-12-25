@@ -289,7 +289,7 @@ export default function StudentForm({
         <div className="form-row-3">
           <div className="form-field">
             <label htmlFor="gpa">
-              GPA (0–4.0) <span className="required-star">*</span>
+              CGPA (0–10.0) <span className="required-star">*</span>
             </label>
             <input
               id="gpa"
@@ -297,8 +297,8 @@ export default function StudentForm({
               type="number"
               step="0.01"
               min="0"
-              max="4"
-              placeholder="3.85"
+              max="10"
+              placeholder="8.85"
               value={formData.gpa}
               onChange={handleChange}
               onBlur={handleBlur}

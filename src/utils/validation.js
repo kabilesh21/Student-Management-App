@@ -65,11 +65,11 @@ export function validateStudentForm(values, existingStudents = [], editingId = n
   }
 
   if (!gpaRaw) {
-    errors.gpa = 'GPA is required.';
+    errors.gpa = 'CGPA is required.';
   } else {
     const gpaNum = Number(gpaRaw);
-    if (Number.isNaN(gpaNum) || gpaNum < 0 || gpaNum > 4) {
-      errors.gpa = 'GPA must be a number between 0.00 and 4.00.';
+    if (Number.isNaN(gpaNum) || gpaNum < 0 || gpaNum > 10) {
+      errors.gpa = 'CGPA must be a number between 0.00 and 10.00.';
     }
   }
 

@@ -157,6 +157,22 @@ export async function initializeDatabase() {
   const dbPool = getPool();
   await dbPool.query(CREATE_STUDENTS_TABLE_SQL);
 
+  // Ensure optional password column exists for student self-signup
+  try {
+    const [cols] = await dbPool.query(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'students' AND COLUMN_NAME = 'password'`,
+      [cfg.database],
+    );
+    if (cols.length === 0) {
+      await dbPool.query(
+        `ALTER TABLE students ADD COLUMN password VARCHAR(255) NOT NULL DEFAULT 'student123'`,
+      );
+    }
+  } catch (err) {
+    console.warn('[DB] Could not verify password column:', err.message);
+  }
+
   return { initialized: true, database: cfg.database, host: cfg.host };
 }
 

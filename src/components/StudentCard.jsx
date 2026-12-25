@@ -20,6 +20,7 @@ const STATUS_CLASS_MAP = {
 export default function StudentCard({
   student,
   isEditing,
+  isAdmin = true,
   onViewDetails,
   onEdit,
   onDeleteRequest,
@@ -87,24 +88,28 @@ export default function StudentCard({
             Details
           </button>
 
-          <button
-            type="button"
-            className="btn-card-pill btn-card-edit"
-            onClick={() => onEdit(student)}
-            aria-label={`Edit ${student.fullName}`}
-          >
-            <Pencil size={13} />
-            <span>Edit</span>
-          </button>
+          {isAdmin && (
+            <>
+              <button
+                type="button"
+                className="btn-card-pill btn-card-edit"
+                onClick={() => onEdit(student)}
+                aria-label={`Edit ${student.fullName}`}
+              >
+                <Pencil size={13} />
+                <span>Edit</span>
+              </button>
 
-          <button
-            type="button"
-            className="btn-card-pill btn-card-delete"
-            onClick={() => onDeleteRequest(student)}
-            aria-label={`Delete ${student.fullName}`}
-          >
-            <Trash2 size={13} />
-          </button>
+              <button
+                type="button"
+                className="btn-card-pill btn-card-delete"
+                onClick={() => onDeleteRequest(student)}
+                aria-label={`Delete ${student.fullName}`}
+              >
+                <Trash2 size={13} />
+              </button>
+            </>
+          )}
         </div>
       </div>
     </article>

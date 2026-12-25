@@ -1,71 +1,82 @@
-import { useState } from 'react';
-import { CalendarCheck, CheckCircle2, Clock, UserX } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CalendarCheck, CheckCircle2, Clock, Percent } from 'lucide-react';
 import { getInitials } from '../utils/validation';
 
-const ATTENDANCE_STORAGE_KEY = 'edumint_attendance_v1';
-
-function loadAttendanceMap() {
-  try {
-    const raw = localStorage.getItem(ATTENDANCE_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
 /**
- * Daily attendance tracker tab integrated with live student records.
+ * Attendance Management: daily roll, monthly report, and percentage calculation.
  */
-export default function AttendanceSection({ students }) {
+export default function AttendanceSection({
+  students,
+  attendanceByDate,
+  onSetStatus,
+  onMarkAllPresent,
+  isAdmin,
+  currentStudentId,
+}) {
   const [selectedDate, setSelectedDate] = useState(
     () => new Date().toISOString().split('T')[0],
   );
-  const [attendanceByDate, setAttendanceByDate] = useState(loadAttendanceMap);
+  const [viewMode, setViewMode] = useState('daily');
+  const selectedMonth = selectedDate.slice(0, 7);
 
   const dayRecord = attendanceByDate[selectedDate] || {};
 
-  const setStudentStatus = (studentId, status) => {
-    setAttendanceByDate((prev) => {
-      const next = {
-        ...prev,
-        [selectedDate]: {
-          ...(prev[selectedDate] || {}),
-          [studentId]: status,
-        },
-      };
-      try {
-        localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const markAllPresent = () => {
-    const nextDay = {};
-    for (const s of students) {
-      nextDay[s.id] = 'Present';
+  const visibleStudents = useMemo(() => {
+    if (!isAdmin && currentStudentId) {
+      return students.filter((s) => s.studentId === currentStudentId);
     }
-    setAttendanceByDate((prev) => {
-      const next = { ...prev, [selectedDate]: nextDay };
-      try {
-        localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+    return students;
+  }, [students, isAdmin, currentStudentId]);
+
+  const monthlyDates = useMemo(() => {
+    const keys = Object.keys(attendanceByDate).filter((d) =>
+      d.startsWith(selectedMonth),
+    );
+    return keys.length > 0 ? keys : [selectedDate];
+  }, [attendanceByDate, selectedMonth, selectedDate]);
+
+  const computeMonthlyStats = (student) => {
+    let present = 0;
+    let late = 0;
+    let absent = 0;
+    for (const dateKey of monthlyDates) {
+      const rec = attendanceByDate[dateKey]?.[student.id] || 'Present';
+      if (rec === 'Present') present += 1;
+      else if (rec === 'Late') late += 1;
+      else absent += 1;
+    }
+    const totalDays = monthlyDates.length;
+    const percentage =
+      totalDays > 0 ? Math.round(((present + late * 0.5) / totalDays) * 100) : 100;
+    return { present, late, absent, totalDays, percentage };
   };
 
-  const presentCount = students.filter(
+  const presentCount = visibleStudents.filter(
     (s) => (dayRecord[s.id] || 'Present') === 'Present',
   ).length;
-  const lateCount = students.filter((s) => dayRecord[s.id] === 'Late').length;
-  const absentCount = students.filter((s) => dayRecord[s.id] === 'Absent').length;
+  const lateCount = visibleStudents.filter((s) => dayRecord[s.id] === 'Late').length;
+  const absentCount = visibleStudents.filter(
+    (s) => dayRecord[s.id] === 'Absent',
+  ).length;
+
+  const avgAttendancePct = useMemo(() => {
+    if (visibleStudents.length === 0) return 100;
+    const sum = visibleStudents.reduce((acc, st) => {
+      let present = 0;
+      let late = 0;
+      for (const dateKey of monthlyDates) {
+        const rec = attendanceByDate[dateKey]?.[st.id] || 'Present';
+        if (rec === 'Present') present += 1;
+        else if (rec === 'Late') late += 1;
+      }
+      const pct = Math.round(((present + late * 0.5) / monthlyDates.length) * 100);
+      return acc + pct;
+    }, 0);
+    return Math.round(sum / visibleStudents.length);
+  }, [visibleStudents, monthlyDates, attendanceByDate]);
 
   return (
-    <section className="overview-container" aria-label="Attendance Tracker">
+    <section className="overview-container" aria-label="Attendance Management">
       <div className="kpi-grid">
         <div className="glass-card kpi-card">
           <div className="kpi-icon-box">
@@ -88,7 +99,7 @@ export default function AttendanceSection({ students }) {
             <CheckCircle2 size={20} />
           </div>
           <div>
-            <span className="kpi-label">Present</span>
+            <span className="kpi-label">Present Today</span>
             <strong className="kpi-value kpi-mint">{presentCount}</strong>
           </div>
         </div>
@@ -98,18 +109,20 @@ export default function AttendanceSection({ students }) {
             <Clock size={20} />
           </div>
           <div>
-            <span className="kpi-label">Late</span>
-            <strong className="kpi-value">{lateCount}</strong>
+            <span className="kpi-label">Late / Absent</span>
+            <strong className="kpi-value">
+              {lateCount} / {absentCount}
+            </strong>
           </div>
         </div>
 
         <div className="glass-card kpi-card">
           <div className="kpi-icon-box">
-            <UserX size={20} />
+            <Percent size={20} />
           </div>
           <div>
-            <span className="kpi-label">Absent</span>
-            <strong className="kpi-value">{absentCount}</strong>
+            <span className="kpi-label">Monthly Rate</span>
+            <strong className="kpi-value kpi-mint">{avgAttendancePct}%</strong>
           </div>
         </div>
       </div>
@@ -117,26 +130,56 @@ export default function AttendanceSection({ students }) {
       <div className="glass-card overview-panel">
         <div className="card-section-header">
           <div>
-            <h2 className="card-title">Daily Attendance Roll</h2>
+            <h2 className="card-title">
+              {viewMode === 'daily'
+                ? 'Daily Attendance Roll'
+                : `Monthly Attendance Report (${selectedMonth})`}
+            </h2>
             <p className="card-subtitle">
-              Mark Present, Late, or Absent for {selectedDate}
+              {viewMode === 'daily'
+                ? `Attendance status for ${selectedDate}`
+                : `Calculated across ${monthlyDates.length} recorded day(s)`}
             </p>
           </div>
-          <button
-            type="button"
-            className="btn-soft-pill btn-sm"
-            onClick={markAllPresent}
-          >
-            Mark All Present
-          </button>
+
+          <div className="card-actions">
+            <button
+              type="button"
+              className={`status-filter-pill ${
+                viewMode === 'daily' ? 'is-selected' : ''
+              }`}
+              onClick={() => setViewMode('daily')}
+            >
+              Daily Roll
+            </button>
+            <button
+              type="button"
+              className={`status-filter-pill ${
+                viewMode === 'monthly' ? 'is-selected' : ''
+              }`}
+              onClick={() => setViewMode('monthly')}
+            >
+              Monthly Report
+            </button>
+            {isAdmin && viewMode === 'daily' && (
+              <button
+                type="button"
+                className="btn-soft-pill btn-sm"
+                onClick={() => onMarkAllPresent(selectedDate)}
+              >
+                Mark All Present
+              </button>
+            )}
+          </div>
         </div>
 
-        {students.length === 0 ? (
+        {visibleStudents.length === 0 ? (
           <p className="empty-inline-text">No students available to track.</p>
-        ) : (
+        ) : viewMode === 'daily' ? (
           <div className="attendance-list">
-            {students.map((student) => {
+            {visibleStudents.map((student) => {
               const current = dayRecord[student.id] || 'Present';
+              const stats = computeMonthlyStats(student);
               return (
                 <div key={student.id} className="attendance-row">
                   <div className="attendance-student">
@@ -151,19 +194,63 @@ export default function AttendanceSection({ students }) {
                     </div>
                   </div>
 
-                  <div className="attendance-actions" role="group" aria-label={`Attendance for ${student.fullName}`}>
-                    {['Present', 'Late', 'Absent'].map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        className={`status-filter-pill ${
-                          current === status ? 'is-selected' : ''
-                        }`}
-                        onClick={() => setStudentStatus(student.id, status)}
-                      >
-                        {status}
-                      </button>
-                    ))}
+                  <div className="attendance-actions">
+                    <span
+                      className={`status-badge ${
+                        stats.percentage < 75 ? 'badge-leave' : 'badge-active'
+                      }`}
+                    >
+                      {stats.percentage}% Monthly
+                    </span>
+
+                    {isAdmin ? (
+                      ['Present', 'Late', 'Absent'].map((status) => (
+                        <button
+                          key={status}
+                          type="button"
+                          className={`status-filter-pill ${
+                            current === status ? 'is-selected' : ''
+                          }`}
+                          onClick={() => onSetStatus(selectedDate, student.id, status)}
+                        >
+                          {status}
+                        </button>
+                      ))
+                    ) : (
+                      <span className="status-badge badge-active">{current}</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="attendance-list">
+            {visibleStudents.map((student) => {
+              const stats = computeMonthlyStats(student);
+              return (
+                <div key={student.id} className="attendance-row">
+                  <div className="attendance-student">
+                    <span className="student-emblem emblem-sm" aria-hidden="true">
+                      {getInitials(student.fullName)}
+                    </span>
+                    <div>
+                      <div className="leader-name">{student.fullName}</div>
+                      <div className="leader-dept">
+                        {student.studentId} &bull; Present: {stats.present} &bull; Late:{' '}
+                        {stats.late} &bull; Absent: {stats.absent}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="attendance-actions">
+                    <span
+                      className={`status-badge ${
+                        stats.percentage < 75 ? 'badge-leave' : 'badge-active'
+                      }`}
+                    >
+                      {stats.percentage < 75 ? 'Low (<75%)' : 'Good Standing'}
+                    </span>
+                    <strong className="leader-gpa">{stats.percentage}%</strong>
                   </div>
                 </div>
               );

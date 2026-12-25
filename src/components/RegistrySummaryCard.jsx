@@ -92,7 +92,7 @@ export default function RegistrySummaryCard({ students, onOpenOverview }) {
               height="74"
               rx="14"
               transform="rotate(8 54 22)"
-              fill="#6EE7B7"
+              fill="#93C5FD"
               fillOpacity="0.65"
             />
             <rect
@@ -143,8 +143,8 @@ export default function RegistrySummaryCard({ students, onOpenOverview }) {
                 y2="92"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#10B981" />
-                <stop offset="1" stopColor="#2DD4BF" />
+                <stop stopColor="#2563EB" />
+                <stop offset="1" stopColor="#60A5FA" />
               </linearGradient>
             </defs>
           </svg>

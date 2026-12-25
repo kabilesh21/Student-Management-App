@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { checkDatabaseHealth } from './config/db.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 
 export function createApp() {
@@ -48,6 +49,7 @@ export function createApp() {
     }
   });
 
+  app.use('/api/auth', authRoutes);
   app.use('/api/students', studentRoutes);
 
   app.use(notFoundHandler);

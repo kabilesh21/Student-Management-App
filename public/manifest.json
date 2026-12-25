@@ -1,0 +1,18 @@
+{
+  "name": "Dynamic University — Student Portal & ERP",
+  "short_name": "Dynamic Univ",
+  "description": "Dynamic University (TNEA Code: 24242) Student Registration, Timetable, Hall Tickets, Marks, Fee Receipts & Campus ERP.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0B2142",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
