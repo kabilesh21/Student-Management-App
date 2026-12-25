@@ -82,11 +82,10 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
   const [password, setPassword] = useState('faculty123');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Create Account (Minimal Mobile / Student Sign-Up) state
+  // Create Account (Minimal Mobile / Student Sign-Up: Name, Email ID, Register Number — No Password)
+  const [regName, setRegName] = useState('');
   const [regId, setRegId] = useState('');
   const [regEmail, setRegEmail] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [showRegPassword, setShowRegPassword] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -141,7 +140,7 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
       setPassword('faculty123');
     } else {
       setIdentifier(sampleStudent?.email || 'karthik.subramanian1@edumint.edu');
-      setPassword('student123');
+      setPassword(sampleStudent?.studentId || '922524104001');
     }
   };
 
@@ -164,32 +163,31 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
 
   const handleSignInSubmit = async (e) => {
     e.preventDefault();
-    if (!identifier.trim() || !password) {
-      setError('Please enter both your Email / ID and password.');
+    if (!identifier.trim() || !password.trim()) {
+      setError(
+        role === 'student'
+          ? 'Please enter both your Email ID and Register Number.'
+          : 'Please enter both your Email and password.',
+      );
       return;
     }
-    await performLogin(role, identifier.trim(), password);
+    await performLogin(role, identifier.trim(), password.trim());
   };
 
   const handleCreateAccountSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!regId.trim() || !regEmail.trim() || !regPassword) {
-      setError('Please enter Register Number, Email ID, and Password.');
-      return;
-    }
-
-    if (regPassword.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (!regName.trim() || !regEmail.trim() || !regId.trim()) {
+      setError('Please enter Full Name, Email ID, and Register Number.');
       return;
     }
 
     setIsLoading(true);
     try {
       const userSession = await signupStudent({
-        studentId: regId.trim().toUpperCase(),
+        fullName: regName.trim(),
         email: regEmail.trim(),
-        password: regPassword,
+        studentId: regId.trim().toUpperCase(),
       });
       onLoginSuccess(userSession);
     } catch (err) {
@@ -591,7 +589,7 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
               <form onSubmit={handleSignInSubmit} className="student-form" noValidate>
                 <div className="form-field">
                   <label htmlFor="loginIdentifier">
-                    {role === 'admin' ? 'Admin Email' : 'Student Email or ID'}
+                    {role === 'admin' ? 'Faculty / Admin Email' : 'Student Email ID'}
                   </label>
                   <div className="input-with-icon">
                     <Mail size={15} className="input-leading-icon" aria-hidden="true" />
@@ -602,34 +600,50 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder={
                         role === 'admin'
-                          ? 'admin@edumint.edu'
-                          : 'emily.carter@edumint.edu or STU-2026-001'
+                          ? 'senthil.cse@dynamicuniversity.edu.in'
+                          : 'karthik.subramanian1@edumint.edu'
                       }
                     />
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="loginPassword">Password</label>
-                  <div className="input-with-icon">
-                    <Lock size={15} className="input-leading-icon" aria-hidden="true" />
-                    <input
-                      id="loginPassword"
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter password"
-                    />
-                    <button
-                      type="button"
-                      className="password-toggle-btn"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
+                {role === 'admin' ? (
+                  <div className="form-field">
+                    <label htmlFor="loginPassword">Password</label>
+                    <div className="input-with-icon">
+                      <Lock size={15} className="input-leading-icon" aria-hidden="true" />
+                      <input
+                        id="loginPassword"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter password"
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle-btn"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="form-field">
+                    <label htmlFor="loginRegNo">Register Number</label>
+                    <div className="input-with-icon">
+                      <User size={15} className="input-leading-icon" aria-hidden="true" />
+                      <input
+                        id="loginRegNo"
+                        type="text"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="922524104001"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {!isSignUp && error && (
                   <div className="error-text" role="alert">
@@ -656,7 +670,9 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
                       role === 'admin'
                         ? FACULTY_CLASS_TEACHERS[0].email
                         : sampleStudent?.email || 'karthik.subramanian1@edumint.edu',
-                      role === 'admin' ? 'faculty123' : 'student123',
+                      role === 'admin'
+                        ? 'faculty123'
+                        : sampleStudent?.studentId || '922524104001',
                     )
                   }
                 >
@@ -693,20 +709,20 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
 
               <h2 className="orio-form-title">Student Sign-Up</h2>
               <p className="orio-form-subtitle">
-                Enter your Register Number, Email ID &amp; Password — complete your full profile inside.
+                Enter your Name, Email ID &amp; Register Number — no password needed.
               </p>
 
               <form onSubmit={handleCreateAccountSubmit} className="student-form" noValidate>
                 <div className="form-field">
-                  <label htmlFor="regId">Register Number</label>
+                  <label htmlFor="regName">Full Name</label>
                   <div className="input-with-icon">
                     <User size={15} className="input-leading-icon" aria-hidden="true" />
                     <input
-                      id="regId"
+                      id="regName"
                       type="text"
-                      placeholder="STU-2026-016 or 211724001016"
-                      value={regId}
-                      onChange={(e) => setRegId(e.target.value)}
+                      placeholder="Aravindh Rajasekaran"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
                     />
                   </div>
                 </div>
@@ -726,24 +742,16 @@ export default function LoginPage({ onLoginSuccess, sampleStudent }) {
                 </div>
 
                 <div className="form-field">
-                  <label htmlFor="regPassword">Password</label>
+                  <label htmlFor="regId">Register Number</label>
                   <div className="input-with-icon">
-                    <Lock size={15} className="input-leading-icon" aria-hidden="true" />
+                    <UserCheck size={15} className="input-leading-icon" aria-hidden="true" />
                     <input
-                      id="regPassword"
-                      type={showRegPassword ? 'text' : 'password'}
-                      placeholder="Minimum 6 characters"
-                      value={regPassword}
-                      onChange={(e) => setRegPassword(e.target.value)}
+                      id="regId"
+                      type="text"
+                      placeholder="922524205066"
+                      value={regId}
+                      onChange={(e) => setRegId(e.target.value)}
                     />
-                    <button
-                      type="button"
-                      className="password-toggle-btn"
-                      onClick={() => setShowRegPassword((prev) => !prev)}
-                      aria-label={showRegPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showRegPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
                   </div>
                 </div>
 

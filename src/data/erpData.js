@@ -222,8 +222,8 @@ export const INITIAL_ASSIGNMENTS = [
     faculty: 'Dr. Senthil Kumar R',
     description: 'Upload PDF/PPT/Doc report implementing BFS, DFS, and Dijkstra shortest path.',
     submissions: {
-      'STU-2026-001': { status: 'Approved', fileName: 'karthik_graphs.pdf', fileType: 'application/pdf', submittedAt: '2026-12-22' },
-      'STU-2026-002': { status: 'Pending Review', fileName: 'divya_graphs_lab.pptx', fileType: 'application/vnd.ms-powerpoint', submittedAt: '2026-12-23' },
+      '922524104001': { status: 'Approved', fileName: 'karthik_graphs.pdf', fileType: 'application/pdf', submittedAt: '2026-12-22' },
+      '922524104002': { status: 'Pending Review', fileName: 'divya_graphs_lab.pptx', fileType: 'application/vnd.ms-powerpoint', submittedAt: '2026-12-23' },
     },
   },
   {
@@ -235,7 +235,7 @@ export const INITIAL_ASSIGNMENTS = [
     faculty: 'Prof. Anandhi Natarajan',
     description: 'Upload PDF comparing logistic regression and random forest accuracy.',
     submissions: {
-      'STU-2026-031': { status: 'Pending Review', fileName: 'ml_report_ds.pdf', fileType: 'application/pdf', submittedAt: '2026-12-24' },
+      '922524243001': { status: 'Pending Review', fileName: 'ml_report_ds.pdf', fileType: 'application/pdf', submittedAt: '2026-12-24' },
     },
   },
   {
@@ -247,7 +247,7 @@ export const INITIAL_ASSIGNMENTS = [
     faculty: 'Dr. Priya Nair',
     description: 'Upload PDF/Document detailing normalized MySQL tables and REST endpoints.',
     submissions: {
-      'STU-2026-061': { status: 'Approved', fileName: 'it_tidb_api.pdf', fileType: 'application/pdf', submittedAt: '2026-12-21' },
+      '922524205001': { status: 'Approved', fileName: 'it_tidb_api.pdf', fileType: 'application/pdf', submittedAt: '2026-12-21' },
     },
   },
 ];
@@ -255,7 +255,7 @@ export const INITIAL_ASSIGNMENTS = [
 export const INITIAL_LEAVES = [
   {
     id: 'lv-1',
-    studentId: 'STU-2026-149',
+    studentId: '922524114029',
     studentName: 'Shruthi Elangovan',
     department: 'Mechanical Engineering',
     type: 'Medical Leave',
@@ -266,7 +266,7 @@ export const INITIAL_LEAVES = [
   },
   {
     id: 'lv-2',
-    studentId: 'STU-2026-001',
+    studentId: '922524104001',
     studentName: 'Karthik Subramanian',
     department: 'Computer Science',
     type: 'Academic Event',

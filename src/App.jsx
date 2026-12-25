@@ -72,19 +72,19 @@ export default function App() {
     loadStoredCollection('edumint_attendance_v1', {}),
   );
   const [marksByStudent, setMarksByStudent] = useState(() =>
-    loadStoredCollection('edumint_marks_v4', INITIAL_MARKS_BY_STUDENT),
+    loadStoredCollection('edumint_marks_v5', INITIAL_MARKS_BY_STUDENT),
   );
   const [assignments, setAssignments] = useState(() =>
-    loadStoredCollection('edumint_assignments_v4', INITIAL_ASSIGNMENTS),
+    loadStoredCollection('edumint_assignments_v5', INITIAL_ASSIGNMENTS),
   );
   const [leaves, setLeaves] = useState(() =>
-    loadStoredCollection('edumint_leaves_v4', INITIAL_LEAVES),
+    loadStoredCollection('edumint_leaves_v5', INITIAL_LEAVES),
   );
   const [notifications, setNotifications] = useState(() =>
     loadStoredCollection('edumint_notifications_v2', INITIAL_NOTIFICATIONS),
   );
   const [payments, setPayments] = useState(() =>
-    loadStoredCollection('edumint_payments_v4', INITIAL_PAYMENTS),
+    loadStoredCollection('edumint_payments_v5', INITIAL_PAYMENTS),
   );
 
   const [activeTab, setActiveTab] = useState('overview');

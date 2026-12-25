@@ -17,7 +17,10 @@ router.post('/login', async (req, res, next) => {
     if (!cleanId || !cleanPassword) {
       return res.status(400).json({
         success: false,
-        message: 'Email / Student ID and password are required.',
+        message:
+          role === 'student'
+            ? 'Email ID and Register Number are required.'
+            : 'Email and password are required.',
       });
     }
 
@@ -97,13 +100,13 @@ router.post('/login', async (req, res, next) => {
     const defaultStudentPass = process.env.STUDENT_DEMO_PASSWORD || 'student123';
     const storedPass = studentRow.password || defaultStudentPass;
     if (
+      cleanPassword.toUpperCase() !== studentRow.student_id.toUpperCase() &&
       cleanPassword !== storedPass &&
-      cleanPassword !== defaultStudentPass &&
-      cleanPassword.toUpperCase() !== studentRow.student_id.toUpperCase()
+      cleanPassword !== defaultStudentPass
     ) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid password. Use your password, student123, or your Register Number.',
+        message: 'Register Number does not match this student Email ID.',
       });
     }
 
@@ -126,7 +129,7 @@ router.post('/login', async (req, res, next) => {
 });
 
 /**
- * POST /api/auth/signup — Minimal Student Sign-Up (Register Number, Email ID, Password)
+ * POST /api/auth/signup — Minimal Student Sign-Up (Name, Email ID, Register Number — No Password)
  */
 router.post('/signup', async (req, res, next) => {
   try {
@@ -137,15 +140,22 @@ router.post('/signup', async (req, res, next) => {
       });
     }
 
-    const { studentId = '', email = '', password = '' } = req.body || {};
+    const { fullName = '', studentId = '', email = '' } = req.body || {};
+    const cleanName = String(fullName).trim();
     const cleanId = String(studentId).trim().toUpperCase();
     const cleanEmail = String(email).trim().toLowerCase();
-    const cleanPassword = String(password);
+
+    if (!cleanName || cleanName.length < 2) {
+      return res.status(400).json({
+        success: false,
+        message: 'Full Name must be at least 2 characters.',
+      });
+    }
 
     if (!cleanId || !/^[A-Z0-9-]{4,20}$/.test(cleanId)) {
       return res.status(400).json({
         success: false,
-        message: 'Register Number must be 4–20 alphanumeric characters or hyphens (e.g., 211724001016 or STU-2026-016).',
+        message: 'Register Number must be 4–20 digits or characters (e.g., 922524205066).',
       });
     }
 
@@ -153,13 +163,6 @@ router.post('/signup', async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'A valid Email ID is required.',
-      });
-    }
-
-    if (!cleanPassword || cleanPassword.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: 'Password must be at least 6 characters.',
       });
     }
 
@@ -180,16 +183,6 @@ router.post('/signup', async (req, res, next) => {
       });
     }
 
-    // Derive a clean initial display name from the email local-part until the student completes their profile
-    const emailPrefix = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').trim();
-    const derivedName =
-      emailPrefix
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(' ')
-        .slice(0, 60) || `Student ${cleanId}`;
-
     const today = new Date().toISOString().split('T')[0];
 
     const [[{ nextId }]] = await pool.query(
@@ -203,16 +196,16 @@ router.post('/signup', async (req, res, next) => {
       [
         nextId,
         cleanId,
-        derivedName,
+        cleanName,
         cleanEmail,
         '9000000000',
-        'Computer Science',
+        'Information Technology',
         '1st Year',
         0.0,
         today,
         'Active',
         'Tamil Nadu',
-        cleanPassword,
+        cleanId,
       ],
     );
 

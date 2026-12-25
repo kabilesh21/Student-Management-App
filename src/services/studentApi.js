@@ -57,10 +57,10 @@ export async function loginUser({ role, identifier, password }) {
   return res.data;
 }
 
-export async function signupStudent({ studentId, email, password }) {
+export async function signupStudent({ fullName, studentId, email }) {
   const res = await request('/api/auth/signup', {
     method: 'POST',
-    body: JSON.stringify({ studentId, email, password }),
+    body: JSON.stringify({ fullName, studentId, email }),
   });
   return res.data;
 }

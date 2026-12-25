@@ -114,17 +114,28 @@ const TN_CITIES = [
   { street: 'Millerpuram 2nd Street', city: 'Thoothukudi', pin: '628008' },
 ];
 
+const DEPT_REG_CODES = [
+  '104', // Computer Science
+  '243', // Data Science
+  '205', // Information Technology
+  '105', // Electrical Engineering
+  '114', // Mechanical Engineering
+  '101', // Business Administration
+  '106', // Electronics & Communication
+];
+
 function build210Students() {
   const list = [];
   let seq = 1;
   DEPARTMENTS.forEach((dept, deptIdx) => {
     const surnames = SURNAMES_BY_DEPT[deptIdx];
+    const deptCode = DEPT_REG_CODES[deptIdx] || '205';
     for (let i = 0; i < 30; i += 1) {
       const first = FIRST_NAMES_POOL[i];
       const last = surnames[i % surnames.length];
       const fullName = `${first} ${last}`;
-      const numStr = String(seq).padStart(3, '0');
-      const studentId = `STU-2026-${numStr}`;
+      const rollStr = String(i + 1).padStart(3, '0');
+      const studentId = `922524${deptCode}${rollStr}`;
       const email = `${first.toLowerCase()}.${last.toLowerCase()}${deptIdx + 1}@edumint.edu`;
       const phone = `+91 ${94000 + seq * 19} ${String(10000 + seq * 137).slice(0, 5)}`;
       const loc = TN_CITIES[(seq - 1) % TN_CITIES.length];
